@@ -1,0 +1,39 @@
+name: A problem or a question
+description: Something in the module that does not work as you expect, or a question about it.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Everything you write here is public, and copies of it stay public after the issue is deleted. Never paste a key, a webhook secret, a recipient's address or a message's content. Put a placeholder in its place, such as `sk_live_...` or `someone@example.com`.
+
+        Report a vulnerability by mail to support@sendora.se, never here. Write in English or Swedish.
+  - type: input
+    id: module-version
+    attributes:
+      label: The module's version
+      description: '`go list -m sendora.se/go/sendora` prints it.'
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: input
+    id: go-version
+    attributes:
+      label: Go's version
+      description: '`go version` prints it.'
+      placeholder: go1.27.4
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what happened instead. Include the error's code if there was one.
+    validations:
+      required: true
+  - type: checkboxes
+    id: nothing-private
+    attributes:
+      label: Nothing private
+      options:
+        - label: This issue holds no key, no webhook secret, no recipient's address and no message's content.
+          required: true
