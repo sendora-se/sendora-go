@@ -114,7 +114,7 @@ func refusals() map[sendora.ErrorCode]refusal {
 		"substitution_missing":            {status: 422, batch: false, body: `{"error":"substitution_missing","index":1,"keys":["firstName"],"message":"The content names {{ firstName }}, which message 1 does not give."}`},
 		"test_address_on_live_server":     {status: 422, batch: true, body: `{"addresses":["hardbounce@simulator.sendora.se"],"error":"test_address_on_live_server","message":"Addresses at simulator.sendora.se act out an outcome on a test server and are never sent to from a live one. Send them from a test server."}`},
 		"test_server_only":                {status: 403, batch: false, body: `{"error":"test_server_only","message":"The stand-in refused this call, as the test asked."}`},
-		"token_limit":                     {status: 409, batch: false, body: `{"error":"token_limit","max":2,"message":"The server may hold at most 2 live keys; revoke one before creating another."}`},
+		"token_limit":                     {status: 409, batch: false, body: `{"error":"token_limit","max":10,"message":"The server may hold at most 10 live keys; revoke one before creating another."}`},
 		"tracking_domain_exists":          {status: 409, batch: false, body: `{"error":"tracking_domain_exists","message":"The account already has that host, or a host on that sending domain.","trackingDomainId":"7c9e6679-7425-40de-944b-e07fc1f90ae7"}`},
 		"tracking_domain_limit":           {status: 409, batch: false, body: `{"error":"tracking_domain_limit","message":"The stand-in refused this call, as the test asked."}`},
 		"tracking_host_is_sending_domain": {status: 422, batch: false, body: `{"error":"tracking_host_is_sending_domain","message":"The stand-in refused this call, as the test asked."}`},

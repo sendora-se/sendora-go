@@ -32,9 +32,9 @@ event is in it. Both sit in the module cache, under
   into a program for a browser, where every constructor fails anyway.
 - A server is created with its first key: `account.Servers.Create(...)`
   returns `Token.Token` once, and `sendora.NewClient(key)` sends with it. A
-  server or the account holds at most two live keys. So rotate by creating
-  the new key, switching to it, then revoking the old one. The last live key
-  can never be revoked. The account key creates and revokes a server's keys
+  server holds at most ten live keys, so each system can have its own, and
+  the account two. Rotate by creating the new key, switching to it, then
+  revoking the old one. The last live key can never be revoked. The account key creates and revokes a server's keys
   (`account.Servers.Tokens`), and a server key only reads them.
 - For tests and CI, use a test server: `sendora.CreateServerRequest` with
   `Mode: sendora.ServerModeTest`. It accepts, logs and fires webhooks like a

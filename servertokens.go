@@ -10,8 +10,8 @@ import (
 
 // ServerTokensResource creates, reads and revokes the keys of the account's
 // servers. Every key of a server has the same rights. A server holds at
-// most two live keys, so a rotation creates the new key, moves the program
-// to it, and revokes the old one.
+// most ten live keys, so each program can have its own. A rotation creates
+// the new key, moves the program to it, and revokes the old one.
 type ServerTokensResource struct {
 	// A closure, so that no printer that reads fields by reflection reaches
 	// the key or the connections.
@@ -49,7 +49,7 @@ type CreatedToken struct {
 }
 
 // Create makes another live key for a server, and returns its value, which
-// the API never shows again. A server that holds two live keys already
+// the API never shows again. A server that holds ten live keys already
 // fails with [ErrorCodeTokenLimit], whose [Error.Max] gives the cap, and an
 // id that is no server of the account with [ErrorCodeNotFound].
 //

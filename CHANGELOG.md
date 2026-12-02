@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- The README, the skill and the doc comments say that a server holds up
+  to ten live keys, so each system can have its own. The account still
+  holds up to two. No call changes.
+
 ## 0.1.0
 
 - `*sendora.Client` for a server key, and `*sendora.AccountClient` for an

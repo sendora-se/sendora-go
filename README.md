@@ -874,9 +874,9 @@ return err
 ```
 
 A server is created with its default transactional stream and its first
-key, whose value is in the answer this once. A server holds up to two live
-keys and never falls below one. So to rotate a key, create the new one,
-switch to it, and revoke the old one.
+key, whose value is in the answer this once. A server holds up to ten live
+keys, so each system can have its own, and never falls below one. To
+rotate a key, create the new one, switch to it, and revoke the old one.
 
 | Call                                                    | Returns                                                                                       |
 | ------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -885,7 +885,7 @@ switch to it, and revoke the old one.
 | `account.Servers.Get(ctx, serverID)`                    | One `*sendora.Server`                                                                         |
 | `account.Servers.Update(ctx, serverID, request)`        | The renamed server                                                                            |
 | `account.Servers.Delete(ctx, serverID)`                 | Nothing; `server_in_flight` while its messages are still being delivered                      |
-| `account.Servers.Tokens.Create(ctx, serverID, request)` | `*sendora.CreatedToken` with its `Token` value, once; a third live key is `token_limit`       |
+| `account.Servers.Tokens.Create(ctx, serverID, request)` | `*sendora.CreatedToken` with its `Token` value, once; an eleventh live key is `token_limit`   |
 | `account.Servers.Tokens.List(ctx, serverID)`            | `*sendora.TokenList` with `Tokens`, revoked ones included                                     |
 | `account.Servers.Tokens.Get(ctx, serverID, tokenID)`    | One key, without its value                                                                    |
 | `account.Servers.Tokens.Revoke(ctx, serverID, tokenID)` | Nothing; the last live key is refused (`last_token`)                                          |
@@ -1081,7 +1081,7 @@ Go's style, such as `sendora.ErrorCodeRateLimited` for `rate_limited`:
 | `last_token`                      | 409    | The only live key cannot be revoked.                                                                                                                       |
 | `last_secret`                     | 409    | A webhook's only secret cannot be deleted.                                                                                                                 |
 | `secret_limit`                    | 409    | The webhook already holds two secrets; `Max()` says how many.                                                                                              |
-| `token_limit`                     | 409    | The server or the account already holds two live keys; `Max()` says how many.                                                                              |
+| `token_limit`                     | 409    | The server already holds ten live keys; `Max()` says how many.                                                                                             |
 | `server_exists`                   | 409    | The account already has a server with that name.                                                                                                           |
 | `server_limit`                    | 409    | The account has as many servers as it may; `Max()` says how many.                                                                                          |
 | `server_reserved`                 | 409    | The server sends Sendora's own sign-in mail and cannot be renamed or removed.                                                                              |
