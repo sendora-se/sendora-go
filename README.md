@@ -1468,7 +1468,12 @@ more than its tolerance from now, so sign at `time.Now()`.
 
 ## What the SDK logs and prints
 
-The SDK logs nothing unless you give it a `*slog.Logger`:
+Sendora's packages never put an email address, a subject or a message's
+content in your logs, traces, metrics or error reports. No setting changes
+that. They record ids, statuses, timings and error codes.
+
+The SDK makes no traces or metrics, and logs nothing unless you give it a
+`*slog.Logger`:
 
 - `sendora.WithLogger(logger)` logs each retry at debug level, with its
   operation, the route's pattern such as `/v1/messages/{id}`, the attempt,
@@ -1478,16 +1483,19 @@ The SDK logs nothing unless you give it a `*slog.Logger`:
   at debug level, with its status and its code alone. So a secret that no
   longer matches shows in your logs.
 
-Every value of the SDK prints its type and the names of the fields set,
-never their values, under every verb of `fmt`. An answer and an event print
-their ids too. Through `slog`, a value logs the same, as a group. So
-`log.Printf("%+v", message)` writes no address and no subject. An error's
-`Error()` holds no address, no key and nothing of a message's content.
+Every value of the package `sendora` prints its type and the names of the
+fields set, never their values, under every verb of `fmt`. An answer and an
+event print their ids too. Through `slog`, a value logs the same, as a
+group. So `log.Printf("%+v", message)` writes no address and no subject. An
+error's `Error()` holds no address, no key and nothing of a message's
+content.
 
 That covers a value of the SDK's, printed or logged as itself. A field that
 your own code prints, such as `message.Subject`, shows what it holds. So
 does a struct of yours that holds an SDK value in an unexported field, which
-`fmt` prints field by field, and any value that `encoding/json` writes.
+`fmt` prints field by field, and any value that `encoding/json` writes. A
+`sendoratest.Server`, and each `Send` that it records, print what they hold,
+the body included, since they keep what your test sent.
 
 ## For coding agents
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.0
+
+- The first stable release. From 1.0.0 on, no 1.x release breaks your
+  code. A renamed or removed name, a changed type or signature, or a
+  changed default would need a new major version, under a new import
+  path. A minor adds functions, methods, fields, constants, values of a
+  fixed set or events, and may raise the oldest Go that the module needs.
+  A patch fixes a bug. No call changes from 0.1.1.
+- The README promises that Sendora's packages never put an email address,
+  a subject or a message's content in your logs, traces, metrics or error
+  reports. It also says that a `sendoratest.Server`, and each `Send` that
+  it records, print what they hold, the body included.
+
 ## 0.1.1
 
 - The README, the skill and the doc comments say that a server holds up
