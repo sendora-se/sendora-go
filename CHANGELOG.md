@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- The README, the skill and the package's documentation say that Sendora
+  handles transactional email, broadcasts and inbound email, not
+  transactional email alone. No call changes.
+
 ## 1.0.0
 
 - The first stable release. From 1.0.0 on, no 1.x release breaks your

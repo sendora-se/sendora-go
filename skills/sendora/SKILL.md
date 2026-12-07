@@ -1,6 +1,6 @@
 ---
 name: sendora
-description: Send transactional email through Sendora with the Go module sendora.se/go/sendora, read the message log, manage streams, suppressions, keys, webhooks, servers and sending domains, receive signed webhooks, and test with its package sendoratest. Use when a task mentions Sendora, the module sendora.se/go/sendora, or sending email from a Go system hosted in Sweden.
+description: Send email through Sendora with the Go module sendora.se/go/sendora, read the message log, manage streams, suppressions, keys, webhooks, servers and sending domains, receive signed webhooks, and test with its package sendoratest. Use when a task mentions Sendora, the module sendora.se/go/sendora, or sending email from a Go system hosted in Sweden.
 ---
 
 # Sendora

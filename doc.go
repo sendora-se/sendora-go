@@ -1,3 +1,3 @@
-// Package sendora is the Go client for Sendora, a transactional email
-// service hosted in Sweden.
+// Package sendora is the Go client for Sendora, email through an API and
+// SMTP, hosted in Sweden.
 package sendora

@@ -1,7 +1,7 @@
 # Sendora for Go
 
-The Go module for [Sendora](https://sendora.se), transactional email
-delivery. It runs on Go 1.27 and newer, and needs nothing but the standard
+The Go module for [Sendora](https://sendora.se), email through an API
+and SMTP. It runs on Go 1.27 and newer, and needs nothing but the standard
 library. Every call takes a `context.Context` first and returns an error.
 A request is a struct whose fields you name, and an optional field left at
 its zero value is not sent. A call that the API or the network fails
