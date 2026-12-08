@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.2
+
+- The README and the package's documentation say that `payment_required`
+  means an unpaid invoice, a paused payment, or a plan that does not include
+  broadcasts. It no longer names a first payment or an ended subscription,
+  since an account with no subscription in force sends on Free. No call
+  changes.
+
 ## 1.0.1
 
 - The README, the skill and the package's documentation say that Sendora

@@ -86,9 +86,8 @@ const (
 	ErrorCodeNotForConnections ErrorCode = "not_for_connections"
 	// ErrorCodeNotFound is a 404: no such id is on this server or account.
 	ErrorCodeNotFound ErrorCode = "not_found"
-	// ErrorCodePaymentRequired is a 402: a payment has not arrived, payment
-	// is paused, the subscription has ended, or the account's plan does not
-	// include broadcasts.
+	// ErrorCodePaymentRequired is a 402: an invoice is unpaid, payment is
+	// paused, or the account's plan does not include broadcasts.
 	ErrorCodePaymentRequired ErrorCode = "payment_required"
 	// ErrorCodeRateLimited is a 429: more was sent within a minute than the
 	// limit allows. Call again after [Error.RetryAfter].
