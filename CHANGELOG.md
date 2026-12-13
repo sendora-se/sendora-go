@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3
+
+- A `sendoratest.Server` answers `Streams.Update` with the API reference's
+  new example, a stream named "Status updates" in place of
+  "Driftinformation". No call changes.
+
 ## 1.0.2
 
 - The README and the package's documentation say that `payment_required`

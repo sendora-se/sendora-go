@@ -4,7 +4,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Everything you write here is public, and copies of it stay public after the issue is deleted. Never paste a key, a webhook secret, a recipient's address or a message's content. Put a placeholder in its place, such as `sk_live_...` or `someone@example.com`.
+        Everything you write here is public, and copies of it stay public after the issue is deleted. Never paste a key, a webhook secret, a recipient's address or a message's content. Put a placeholder in its place, such as `sk_...` or `someone@example.com`.
 
         Report a vulnerability by mail to support@sendora.se, never here. Write in English or Swedish.
   - type: input
