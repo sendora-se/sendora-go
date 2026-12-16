@@ -66,8 +66,10 @@ func withoutEmpties(value reflect.Value) {
 }
 
 func emptied(list reflect.Value) {
-	for _, element := range list.Seq2() {
-		withoutEmpties(element)
+	if holdsLists(list.Type().Elem()) {
+		for _, element := range list.Seq2() {
+			withoutEmpties(element)
+		}
 	}
 
 	if list.Len() == 0 && list.CanSet() {
@@ -75,17 +77,30 @@ func emptied(list reflect.Value) {
 	}
 }
 
-// The offset of the first byte that is no part of a UTF-8 character, or the
-// length of body when there is none.
-func malformed(body []byte) int {
-	for offset, character := range string(body) {
-		if character != utf8.RuneError {
-			continue
-		}
+// A list of bytes, such as a jsontext.Value, holds nothing to empty, and
+// walking it costs an allocation a byte. An interface element holds only
+// what v2 made of JSON: maps and lists that an interface holds itself, which
+// no walk can set.
+func holdsLists(element reflect.Type) bool {
+	kind := element.Kind()
 
-		_, size := utf8.DecodeRune(body[offset:])
-		if size == 1 {
-			return offset
+	return kind == reflect.Pointer || kind == reflect.Struct || kind == reflect.Slice || kind == reflect.Map
+}
+
+// The offset of the first byte that is no part of a UTF-8 character, or the
+// length of body when there is none. Ranging over string(body) copies the
+// body, so a body that is UTF-8 throughout skips it.
+func malformed(body []byte) int {
+	if !utf8.Valid(body) {
+		for offset, character := range string(body) {
+			if character != utf8.RuneError {
+				continue
+			}
+
+			_, size := utf8.DecodeRune(body[offset:])
+			if size == 1 {
+				return offset
+			}
 		}
 	}
 

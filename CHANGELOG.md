@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.4
+
+- `VerifyWebhook` and the webhook handler check a delivery eight times
+  faster, with a sixth of the memory. On Sendora's largest delivery, of
+  20 MiB, they made an allocation for each byte of the body. A busy
+  machine could then take longer than the 10 seconds that Sendora waits
+  for an answer. No call changes.
+
 ## 1.0.3
 
 - A `sendoratest.Server` answers `Streams.Update` with the API reference's
