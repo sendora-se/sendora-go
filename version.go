@@ -1,5 +1,5 @@
 package sendora
 
 // Version is this release of the module, which each request names in its
-// User-Agent, as sendora-go/1.0.4.
-const Version = "1.0.4"
+// User-Agent, as sendora-go/1.1.0.
+const Version = "1.1.0"

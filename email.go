@@ -25,7 +25,8 @@ type EmailResource struct {
 // that is wrong.
 type Email struct {
 	// From is the sender, whose domain must be a verified sending domain of
-	// the server.
+	// the account, and one that the server may send from. A test server may
+	// also send from any address at simulator.sendora.se.
 	From Address `json:"from"`
 	// StreamID is the stream of the server that the message goes on. Left
 	// empty, it is the server's default transactional stream.

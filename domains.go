@@ -11,8 +11,8 @@ import (
 const domainRoute = "/v1/domains/{id}"
 
 // DomainsResource adds, checks and removes the domains that the account
-// sends from. Every server of the account sends from a domain once its two
-// DNS records are in place.
+// sends from. Once a domain's two DNS records are in place, every server of
+// the account sends from it, except one that is locked to other domains.
 type DomainsResource struct {
 	// A closure, so that no printer that reads fields by reflection reaches
 	// the key or the connections.
@@ -34,8 +34,8 @@ type DomainList struct {
 }
 
 // SendingDomain is a domain that the account sends from, and the two DNS
-// records that it needs. Every server of the account may send from it once
-// both records are in place.
+// records that it needs. Once both records are in place, every server of the
+// account may send from it, except one that is locked to other domains.
 type SendingDomain struct {
 	// DomainID is the domain's id, which the other calls of [DomainsResource]
 	// take.

@@ -1148,6 +1148,14 @@ func ExampleWebhooksResource_DeleteSecret() {
 	}
 }
 
+func ExampleNewDomainNames() {
+	domains := sendora.NewDomainNames("example.com", "example.se")
+
+	for _, domain := range domains.Names() {
+		log.Print(domain)
+	}
+}
+
 func ExampleServersResource_Create() {
 	account, err := sendora.NewAccountClientFromEnv()
 	if err != nil {
@@ -1220,10 +1228,13 @@ func ExampleServersResource_Update() {
 		log.Fatal(err)
 	}
 
-	_, err = account.Servers.Update(context.Background(), "7c1e4d2a-0b9f-4a3e-8d6c-5e2f1a9b8c70",
-		sendora.UpdateServerRequest{Name: "Ekonomi"})
-	if errors.Is(err, sendora.ErrorCodeServerExists) {
-		log.Print("Another server of the account has that name.")
+	locked, err := account.Servers.Update(context.Background(), "7c1e4d2a-0b9f-4a3e-8d6c-5e2f1a9b8c70",
+		sendora.UpdateServerRequest{
+			SendsFrom:     sendora.SendsFromChosenDomains,
+			ChosenDomains: sendora.NewDomainNames("example.se"),
+		})
+	if errors.Is(err, sendora.ErrorCodeDomainNotFound) {
+		log.Print("The account does not have that sending domain.")
 
 		return
 	}
@@ -1231,6 +1242,8 @@ func ExampleServersResource_Update() {
 	if err != nil {
 		log.Fatal(err)
 	}
+
+	log.Printf("%s sends only from %v", locked.ServerID, locked.ChosenDomains.Names())
 }
 
 func ExampleServersResource_Delete() {

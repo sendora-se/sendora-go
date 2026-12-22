@@ -10,7 +10,7 @@ import (
 
 const serverRoute = "/v1/servers/{id}"
 
-// ServersResource creates, reads, renames and deletes the account's
+// ServersResource creates, reads, updates and deletes the account's
 // servers. Each server has keys, streams, a message log, suppressions and
 // webhooks of its own, and is live or a test server for life.
 type ServersResource struct {
@@ -33,14 +33,32 @@ type CreateServerRequest struct {
 	// [ServerModeLive] unless set. A test server's keys start sk_test_, and
 	// its mail goes through everything but delivery, so it reaches nobody.
 	Mode ServerMode `json:"mode,omitzero"`
+	// SendsFrom says which of the account's domains the server sends from:
+	// every verified one unless set. [SendsFromChosenDomains] locks it to
+	// those that ChosenDomains names.
+	SendsFrom SendsFrom `json:"sendsFrom,omitzero"`
+	// ChosenDomains holds the domains that a locked server sends from: 1 to
+	// 100 of the account's sending domains, verified or not. Set it with
+	// [SendsFromChosenDomains], and only then.
+	ChosenDomains DomainNames `json:"chosenDomains,omitzero"`
 }
 
-// UpdateServerRequest is a server's new name, as [ServersResource.Update]
-// takes it.
+// UpdateServerRequest is a change to a server, as [ServersResource.Update]
+// takes it: a new name, the domains that it sends from, or both. A field left
+// unset keeps what the server has, and the API refuses a request that sets
+// nothing.
 type UpdateServerRequest struct {
 	// Name is the new name, which no other server of the account may have: 1
 	// to 100 characters once the API strips the whitespace around them.
-	Name string `json:"name"`
+	Name string `json:"name,omitzero"`
+	// SendsFrom says which of the account's domains the server sends from.
+	// [SendsFromChosenDomains] locks it to those that ChosenDomains names,
+	// and [SendsFromAllDomains] opens it again.
+	SendsFrom SendsFrom `json:"sendsFrom,omitzero"`
+	// ChosenDomains holds the domains that a locked server sends from: 1 to
+	// 100 of the account's sending domains, verified or not. They replace the
+	// ones that it had. Set it with [SendsFromChosenDomains], and only then.
+	ChosenDomains DomainNames `json:"chosenDomains,omitzero"`
 }
 
 // ServerList is every server of the account, as [ServersResource.List]
@@ -61,6 +79,14 @@ type Server struct {
 	Mode ServerMode `json:"mode"`
 	// CreatedAt is when the server was made, in UTC.
 	CreatedAt time.Time `json:"createdAt"`
+	// SendsFrom says whether the server sends from every verified domain of
+	// the account, or is locked to some of them.
+	SendsFrom SendsFrom `json:"sendsFrom"`
+	// ChosenDomains holds the domains that a locked server may send from,
+	// each once it is verified, sorted by name. It is empty for a server that
+	// sends from all of them. It is empty too on a locked server whose
+	// domains have all been removed from the account, which sends nothing.
+	ChosenDomains DomainNames `json:"chosenDomains"`
 }
 
 // CreatedServer is a server just made, with its first key, whose value the
@@ -75,6 +101,14 @@ type CreatedServer struct {
 	Mode ServerMode `json:"mode"`
 	// CreatedAt is when the server was made, in UTC.
 	CreatedAt time.Time `json:"createdAt"`
+	// SendsFrom says whether the server sends from every verified domain of
+	// the account, or is locked to some of them.
+	SendsFrom SendsFrom `json:"sendsFrom"`
+	// ChosenDomains holds the domains that a locked server may send from,
+	// each once it is verified, sorted by name. It is empty for a server that
+	// sends from all of them. It is empty too on a locked server whose
+	// domains have all been removed from the account, which sends nothing.
+	ChosenDomains DomainNames `json:"chosenDomains"`
 	// Token is the server's first key, named default, with its value. Store
 	// the value where the program that sends reads it, such as in
 	// SENDORA_API_TOKEN.
@@ -85,8 +119,9 @@ type CreatedServer struct {
 // key, whose value the answer holds this once.
 //
 // A name that another server of the account has fails with
-// [ErrorCodeServerExists]. An account that has as many servers as it may
-// fails with [ErrorCodeServerLimit], whose [Error.Max] gives how many.
+// [ErrorCodeServerExists], and a chosen domain that the account does not have
+// with [ErrorCodeDomainNotFound]. An account that has as many servers as it
+// may fails with [ErrorCodeServerLimit], whose [Error.Max] gives how many.
 //
 // Create is never repeated after a failure that may have taken effect, since
 // the first may have made the server. Look for it by its name with
@@ -140,11 +175,15 @@ func (resource ServersResource) Get(ctx context.Context, serverID string, option
 	return answerOf[Server](ctx, resource.calls(), request)
 }
 
-// Update renames a server. Its id, its keys, its mode and all that it holds
-// stay. A name that another server of the account has fails with
-// [ErrorCodeServerExists], and Sendora's own server with
-// [ErrorCodeServerReserved]. An id that is no server of the account fails
-// with [ErrorCodeNotFound].
+// Update changes a server's name, the domains that it sends from, or both. If
+// the API refuses one change, it makes neither. The server's id, its keys,
+// its mode and all that it holds stay.
+//
+// A name that another server of the account has fails with
+// [ErrorCodeServerExists], and a chosen domain that the account does not have
+// with [ErrorCodeDomainNotFound]. Sendora's own server fails with
+// [ErrorCodeServerReserved], and an id that is no server of the account with
+// [ErrorCodeNotFound].
 //
 // Update fails with an error that wraps [ErrInvalidArgument], before any
 // request, when serverID is empty, . or .., or not UTF-8, and when a string
@@ -162,13 +201,13 @@ func (resource ServersResource) Update(ctx context.Context, serverID string, req
 		return nil, err
 	}
 
-	renamed, err := call{operation: "Servers.Update", method: http.MethodPatch, route: serverRoute,
+	changed, err := call{operation: "Servers.Update", method: http.MethodPatch, route: serverRoute,
 		ids: []string{escaped}, body: body, idempotent: true}.under(options)
 	if err != nil {
 		return nil, err
 	}
 
-	return answerOf[Server](ctx, resource.calls(), renamed)
+	return answerOf[Server](ctx, resource.calls(), changed)
 }
 
 // Delete removes a server with its keys, streams, messages, suppressions,
@@ -226,6 +265,8 @@ func (request CreateServerRequest) shown() shown {
 	return shown{typeName: "CreateServerRequest", fields: []field{
 		fieldOf("Name", request.Name != ""),
 		fieldOf("Mode", request.Mode != ""),
+		fieldOf("SendsFrom", request.SendsFrom != ""),
+		fieldOf("ChosenDomains", request.ChosenDomains != DomainNames{}),
 	}}
 }
 
@@ -241,7 +282,11 @@ func (request UpdateServerRequest) LogValue() slog.Value {
 }
 
 func (request UpdateServerRequest) shown() shown {
-	return shown{typeName: "UpdateServerRequest", fields: []field{fieldOf("Name", request.Name != "")}}
+	return shown{typeName: "UpdateServerRequest", fields: []field{
+		fieldOf("Name", request.Name != ""),
+		fieldOf("SendsFrom", request.SendsFrom != ""),
+		fieldOf("ChosenDomains", request.ChosenDomains != DomainNames{}),
+	}}
 }
 
 // Format prints the type and the names of the fields set, never their
@@ -275,6 +320,8 @@ func (server Server) shown() shown {
 		fieldOf("Name", server.Name != ""),
 		fieldOf("Mode", server.Mode != ""),
 		fieldOf("CreatedAt", !server.CreatedAt.IsZero()),
+		fieldOf("SendsFrom", server.SendsFrom != ""),
+		fieldOf("ChosenDomains", server.ChosenDomains != DomainNames{}),
 	}}
 }
 
@@ -295,6 +342,8 @@ func (created CreatedServer) shown() shown {
 		fieldOf("Name", created.Name != ""),
 		fieldOf("Mode", created.Mode != ""),
 		fieldOf("CreatedAt", !created.CreatedAt.IsZero()),
+		fieldOf("SendsFrom", created.SendsFrom != ""),
+		fieldOf("ChosenDomains", created.ChosenDomains != DomainNames{}),
 		fieldOf("Token", created.Token != CreatedToken{}),
 	}}
 }

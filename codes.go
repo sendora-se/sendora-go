@@ -44,11 +44,17 @@ const (
 	// ErrorCodeDomainExists is a 409: the account already has that domain,
 	// which [Error.ExistingID] gives.
 	ErrorCodeDomainExists ErrorCode = "domain_exists"
+	// ErrorCodeDomainNotFound is a 422: the account has no sending domain of
+	// a chosen name, which the message names.
+	ErrorCodeDomainNotFound ErrorCode = "domain_not_found"
 	// ErrorCodeDomainReserved is a 400: the name is Sendora's own, or a
 	// return-path host, so no account can receive on it.
 	ErrorCodeDomainReserved ErrorCode = "domain_reserved"
+	// ErrorCodeFromDomainNotAllowed is a 422: the server is locked to chosen
+	// sending domains, and the From domain is not one of them.
+	ErrorCodeFromDomainNotAllowed ErrorCode = "from_domain_not_allowed"
 	// ErrorCodeFromDomainNotVerified is a 422: the From domain is not a
-	// verified sending domain of this server.
+	// verified sending domain of the account.
 	ErrorCodeFromDomainNotVerified ErrorCode = "from_domain_not_verified"
 	// ErrorCodeIdempotencyKeyMismatch is a 422: the idempotency key was
 	// already used for a different request.
@@ -117,7 +123,7 @@ const (
 	// may, which [Error.Max] gives.
 	ErrorCodeServerLimit ErrorCode = "server_limit"
 	// ErrorCodeServerReserved is a 409: this server sends Sendora's own
-	// sign-in mail, and cannot be renamed or removed.
+	// mail. It cannot be renamed, locked to domains or removed.
 	ErrorCodeServerReserved ErrorCode = "server_reserved"
 	// ErrorCodeSpamComplaintLocked is a 403: the recipient reported a message
 	// as spam. Only Sendora's support lifts that.
@@ -228,8 +234,9 @@ func (code ErrorCode) logged() string {
 	switch code {
 	case ErrorCodeAccountNotActive, ErrorCodeAccountPaused, ErrorCodeBroadcastNotOpen,
 		ErrorCodeContentExpired, ErrorCodeContentUnreadable, ErrorCodeDailyCapReached,
-		ErrorCodeDefaultStream, ErrorCodeDomainExists, ErrorCodeDomainReserved,
-		ErrorCodeFromDomainNotVerified, ErrorCodeIdempotencyKeyMismatch, ErrorCodeIdempotencyKeyRequired,
+		ErrorCodeDefaultStream, ErrorCodeDomainExists, ErrorCodeDomainNotFound, ErrorCodeDomainReserved,
+		ErrorCodeFromDomainNotAllowed, ErrorCodeFromDomainNotVerified, ErrorCodeIdempotencyKeyMismatch,
+		ErrorCodeIdempotencyKeyRequired,
 		ErrorCodeInboundDomainExists, ErrorCodeInboundStreamExists, ErrorCodeInvalidRequest,
 		ErrorCodeLastSecret, ErrorCodeLastToken, ErrorCodeListUnsubscribeReserved, ErrorCodeModeImmutable,
 		ErrorCodeMonthlyCapReached, ErrorCodeNotForConnections, ErrorCodeNotFound, ErrorCodePaymentRequired,

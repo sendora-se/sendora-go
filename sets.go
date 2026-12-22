@@ -371,6 +371,20 @@ const (
 	ServerModeTest ServerMode = "test"
 )
 
+// SendsFrom says whether a server sends from every verified domain of the
+// account, or is locked to some of them. A value newer than this release
+// comes through as the API sent it, so give a switch over one a default.
+type SendsFrom string
+
+const (
+	// SendsFromAllDomains means that the server sends from every verified
+	// domain of the account.
+	SendsFromAllDomains SendsFrom = "all_domains"
+	// SendsFromChosenDomains means that the server is locked: it sends only
+	// from the domains chosen for it.
+	SendsFromChosenDomains SendsFrom = "chosen_domains"
+)
+
 // WebhookEventName names an event that a webhook takes: one that a webhook
 // lists, or the one that a delivery carries. A name newer than this release
 // comes through as the API sent it, so give a switch over one a default.

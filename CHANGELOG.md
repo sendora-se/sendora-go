@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.0
+
+- A server can be locked to chosen sending domains. `CreateServerRequest`
+  and `UpdateServerRequest` set the new `SendsFrom` and `ChosenDomains`, and
+  an administrator can do the same in the dashboard. An update leaves out a
+  `Name` that is empty, so it can change the domains alone.
+- Every server in an answer has both fields. `ChosenDomains` is a list of
+  the new type `DomainNames`, which `NewDomainNames` makes. `==` compares
+  it, so a struct that holds a server can still be compared too.
+- A send on a locked server from any other domain fails with the new error
+  code `from_domain_not_allowed`, `sendora.ErrorCodeFromDomainNotAllowed`.
+  The other new code, `domain_not_found`, `sendora.ErrorCodeDomainNotFound`,
+  says that the account has no sending domain of a chosen name.
+- `SendingDomains` from `Server.Get` of a locked server holds the verified
+  ones of its chosen domains. The documentation says so, and that a test
+  server may also send from any address at `simulator.sendora.se`.
+
 ## 1.0.4
 
 - `VerifyWebhook` and the webhook handler check a delivery eight times

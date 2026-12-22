@@ -27,6 +27,14 @@ type OwnServer struct {
 	Mode ServerMode `json:"mode"`
 	// CreatedAt is when the server was made, in UTC.
 	CreatedAt time.Time `json:"createdAt"`
+	// SendsFrom says whether the server sends from every verified domain of
+	// the account, or is locked to some of them.
+	SendsFrom SendsFrom `json:"sendsFrom"`
+	// ChosenDomains holds the domains that a locked server may send from,
+	// each once it is verified, sorted by name. It is empty for a server that
+	// sends from all of them. It is empty too on a locked server whose
+	// domains have all been removed from the account, which sends nothing.
+	ChosenDomains DomainNames `json:"chosenDomains"`
 	// Limits holds every limit that a send on the server is held to, each
 	// with its use. On a live server they are the account's limit a minute,
 	// its daily cap if it has one and its monthly cap, and the server's own
@@ -37,10 +45,11 @@ type OwnServer struct {
 	// or nil on a test server and for an account whose plan includes no
 	// received mail.
 	InboundCap *InboundCap `json:"inboundCap"`
-	// SendingDomains holds the account's sending domains that a From address
-	// on the server may use now: each verified one, and one in its 24 hours
-	// of warning, whose FailingSince is set. The account's key or the
-	// dashboard adds a sending domain.
+	// SendingDomains holds the domains that a From address on the server may
+	// use now: every verified sending domain of the account, or only the
+	// chosen ones on a locked server. One in its 24 hours of warning has its
+	// FailingSince set. On a test server, simulator.sendora.se comes last.
+	// The account's key or the dashboard adds a sending domain.
 	SendingDomains []SendableDomain `json:"sendingDomains"`
 }
 
@@ -76,8 +85,7 @@ type InboundCap struct {
 	ResetsAt time.Time `json:"resetsAt"`
 }
 
-// SendableDomain is a sending domain of the account that a From address may
-// use now.
+// SendableDomain is a domain that a From address on the server may use now.
 type SendableDomain struct {
 	// Domain is the domain, the part of a From address after the @.
 	Domain string `json:"domain"`
@@ -90,7 +98,7 @@ type SendableDomain struct {
 
 // Get returns the key's server: whether it is live or a test server, every
 // limit that a send on it is held to with its use, the account's cap on
-// received mail, and the sending domains that a From address on it may use.
+// received mail, and the domains that a From address on it may use.
 func (resource ThisServerResource) Get(ctx context.Context, options ...CallOption) (*OwnServer, error) {
 	request, err := call{operation: "Server.Get", method: http.MethodGet, route: "/v1/server",
 		idempotent: true}.under(options)
@@ -131,6 +139,8 @@ func (server OwnServer) shown() shown {
 		fieldOf("Name", server.Name != ""),
 		fieldOf("Mode", server.Mode != ""),
 		fieldOf("CreatedAt", !server.CreatedAt.IsZero()),
+		fieldOf("SendsFrom", server.SendsFrom != ""),
+		fieldOf("ChosenDomains", server.ChosenDomains != DomainNames{}),
 		fieldOf("Limits", server.Limits != nil),
 		fieldOf("InboundCap", server.InboundCap != nil),
 		fieldOf("SendingDomains", server.SendingDomains != nil),

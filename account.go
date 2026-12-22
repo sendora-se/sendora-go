@@ -21,8 +21,8 @@ type AccountClient struct {
 	// Servers creates, reads, renames and deletes the account's servers, and
 	// through its Tokens, each server's keys.
 	Servers *ServersResource
-	// Domains adds, checks and removes the domains that every server of the
-	// account sends from.
+	// Domains adds, checks and removes the domains that the account sends
+	// from.
 	Domains *DomainsResource
 	// TrackingDomains adds, checks and removes the hosts that tracked links
 	// and the open pixel use.

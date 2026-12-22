@@ -30,7 +30,8 @@ type SendBroadcastRequest struct {
 	// on.
 	StreamID string `json:"streamId"`
 	// From is the sender, whose domain must be a verified sending domain of
-	// the account.
+	// the account, and one that the server may send from. A test server may
+	// also send from any address at simulator.sendora.se.
 	From Address `json:"from"`
 	// Subject is the subject line, from 1 to 998 characters.
 	Subject string `json:"subject"`
