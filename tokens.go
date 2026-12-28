@@ -8,8 +8,8 @@ import (
 	"time"
 )
 
-// TokensResource reads the keys of the key's own server, each of which has
-// the same rights. Only the account's key makes and revokes them, so that a
+// TokensResource reads the keys of the key's own server, with one that has
+// full access. Only the account's key makes and revokes them, so that a
 // stolen server key can make no other, and lock no one out.
 type TokensResource struct {
 	// A closure, so that no printer that reads fields by reflection reaches
@@ -34,6 +34,9 @@ type Token struct {
 	// Prefix is the key's first characters, to match the key with a value in
 	// hand.
 	Prefix string `json:"prefix"`
+	// Access says whether the key does everything inside its server, or can
+	// only send. It never changes.
+	Access TokenAccess `json:"access"`
 	// CreatedAt is when the key was made, in UTC.
 	CreatedAt time.Time `json:"createdAt"`
 	// RevokedAt is when the key was revoked, in UTC, or nil while it works.
@@ -116,6 +119,7 @@ func (token Token) shown() shown {
 	return shown{typeName: "Token", named: ids(valueOf("TokenID", token.TokenID)), fields: []field{
 		fieldOf("Name", token.Name != ""),
 		fieldOf("Prefix", token.Prefix != ""),
+		fieldOf("Access", token.Access != ""),
 		fieldOf("CreatedAt", !token.CreatedAt.IsZero()),
 		fieldOf("RevokedAt", token.RevokedAt != nil),
 	}}

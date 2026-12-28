@@ -1271,9 +1271,10 @@ func ExampleServerTokensResource_Create() {
 	}
 
 	// The first step of rotating a server's key: a new live key, which the
-	// program moves to before the old one is revoked.
+	// program moves to before the old one is revoked. The program only sends,
+	// so its key can do no more.
 	created, err := account.Servers.Tokens.Create(context.Background(), "7c1e4d2a-0b9f-4a3e-8d6c-5e2f1a9b8c70",
-		sendora.CreateTokenRequest{Name: "Invoicing system"})
+		sendora.CreateTokenRequest{Name: "Invoicing system", Access: sendora.TokenAccessSendOnly})
 	if errors.Is(err, sendora.ErrorCodeTokenLimit) {
 		log.Print("Revoke a key that no program uses first.")
 

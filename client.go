@@ -15,6 +15,10 @@ import (
 // makes a client per server opens no more connections than one client
 // would. Idle connections close by themselves.
 //
+// A key whose access is [TokenAccessSendOnly] works for the calls of
+// [EmailResource], [BroadcastsResource.Send] and [ThisServerResource.Get].
+// Every other call fails with [ErrorCodeSendOnlyKey].
+//
 // Make one with [NewClient] or [NewClientFromEnv]. A Client that neither
 // made has no resources, and calling one panics.
 type Client struct {

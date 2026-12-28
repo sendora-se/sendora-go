@@ -66,8 +66,11 @@ type Attachment struct {
 	// Content is the file's bytes, such as those that os.ReadFile returns.
 	// The SDK sends them in base64.
 	Content []byte `json:"content"`
-	// ContentType is the file's media type without parameters, such as
-	// application/pdf. Left empty, it is application/octet-stream.
+	// ContentType is the file's media type, such as application/pdf. Left
+	// empty, it is application/octet-stream. Give a text file its charset, as
+	// in text/plain; charset=iso-8859-1. Without one, Sendora labels a text
+	// file utf-8 when its bytes are valid UTF-8. The API refuses any other
+	// parameter.
 	ContentType string `json:"contentType,omitzero"`
 	// ContentID makes the file an inline image, which the HTML shows with
 	// cid: and the id, as in <img src="cid:logo">.

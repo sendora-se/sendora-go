@@ -385,6 +385,21 @@ const (
 	SendsFromChosenDomains SendsFrom = "chosen_domains"
 )
 
+// TokenAccess says what a server key may do: everything inside its server,
+// or only send. A key's access never changes. A value newer than this release
+// comes through as the API sent it, so give a switch over one a default.
+type TokenAccess string
+
+const (
+	// TokenAccessFull means that the key does everything inside its server.
+	TokenAccessFull TokenAccess = "full"
+	// TokenAccessSendOnly means that the key sends, over the API or SMTP, and
+	// reads its own server. It works for the calls of [EmailResource],
+	// [BroadcastsResource.Send] and [ThisServerResource.Get], and every other
+	// call fails with [ErrorCodeSendOnlyKey].
+	TokenAccessSendOnly TokenAccess = "send_only"
+)
+
 // WebhookEventName names an event that a webhook takes: one that a webhook
 // lists, or the one that a delivery carries. A name newer than this release
 // comes through as the API sent it, so give a switch over one a default.

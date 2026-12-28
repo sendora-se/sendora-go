@@ -9,21 +9,25 @@ import (
 )
 
 // ServerTokensResource creates, reads and revokes the keys of the account's
-// servers. Every key of a server has the same rights. A server holds at
-// most ten live keys, so each program can have its own. A rotation creates
-// the new key, moves the program to it, and revokes the old one.
+// servers. A key has full access to its server, or can only send. A server
+// holds at most ten live keys, so each program can have its own. A rotation
+// creates the new key, moves the program to it, and revokes the old one.
 type ServerTokensResource struct {
 	// A closure, so that no printer that reads fields by reflection reaches
 	// the key or the connections.
 	calls func() caller
 }
 
-// CreateTokenRequest is a new key's name, as [ServerTokensResource.Create]
-// takes it.
+// CreateTokenRequest is a key to add to a server, as
+// [ServerTokensResource.Create] takes it.
 type CreateTokenRequest struct {
 	// Name is the key's name, for people to tell the keys apart: 1 to 100
 	// characters once the API strips the whitespace around them.
 	Name string `json:"name"`
+	// Access says what the key may do, everything inside its server unless
+	// set, and never changes after. [TokenAccessSendOnly] makes a key that can
+	// only send, which is enough for a system that sends over the API or SMTP.
+	Access TokenAccess `json:"access,omitzero"`
 }
 
 // CreatedToken is a key just made, with its value, which the API shows this
@@ -38,6 +42,9 @@ type CreatedToken struct {
 	// Prefix is the key's first characters, to match the key with a value in
 	// hand.
 	Prefix string `json:"prefix"`
+	// Access says whether the key does everything inside its server, or can
+	// only send.
+	Access TokenAccess `json:"access"`
 	// CreatedAt is when the key was made, in UTC.
 	CreatedAt time.Time `json:"createdAt"`
 	// RevokedAt is when the key was revoked, in UTC, or nil while it works,
@@ -186,7 +193,10 @@ func (request CreateTokenRequest) LogValue() slog.Value {
 }
 
 func (request CreateTokenRequest) shown() shown {
-	return shown{typeName: "CreateTokenRequest", fields: []field{fieldOf("Name", request.Name != "")}}
+	return shown{typeName: "CreateTokenRequest", fields: []field{
+		fieldOf("Name", request.Name != ""),
+		fieldOf("Access", request.Access != ""),
+	}}
 }
 
 // Format prints the type, the key's id and the names of the other fields
@@ -205,6 +215,7 @@ func (created CreatedToken) shown() shown {
 	return shown{typeName: "CreatedToken", named: ids(valueOf("TokenID", created.TokenID)), fields: []field{
 		fieldOf("Name", created.Name != ""),
 		fieldOf("Prefix", created.Prefix != ""),
+		fieldOf("Access", created.Access != ""),
 		fieldOf("CreatedAt", !created.CreatedAt.IsZero()),
 		fieldOf("RevokedAt", created.RevokedAt != nil),
 		fieldOf("Token", created.Token != ""),

@@ -110,6 +110,9 @@ const (
 	// ErrorCodeSecretLimit is a 409: the webhook already holds as many live
 	// secrets as it may, which [Error.Max] gives. Delete one first.
 	ErrorCodeSecretLimit ErrorCode = "secret_limit"
+	// ErrorCodeSendOnlyKey is a 403: the server key can only send, and the
+	// call needs one with full access.
+	ErrorCodeSendOnlyKey ErrorCode = "send_only_key"
 	// ErrorCodeSendingDisabled is a 503: sending is disabled for everyone for
 	// the moment. Call again after a while.
 	ErrorCodeSendingDisabled ErrorCode = "sending_disabled"
@@ -241,7 +244,8 @@ func (code ErrorCode) logged() string {
 		ErrorCodeLastSecret, ErrorCodeLastToken, ErrorCodeListUnsubscribeReserved, ErrorCodeModeImmutable,
 		ErrorCodeMonthlyCapReached, ErrorCodeNotForConnections, ErrorCodeNotFound, ErrorCodePaymentRequired,
 		ErrorCodeRateLimited, ErrorCodeReadOnlyConnection, ErrorCodeRecipientSuppressed,
-		ErrorCodeRequestTooLarge, ErrorCodeSecretLimit, ErrorCodeSendingDisabled, ErrorCodeServerExists,
+		ErrorCodeRequestTooLarge, ErrorCodeSecretLimit, ErrorCodeSendOnlyKey, ErrorCodeSendingDisabled,
+		ErrorCodeServerExists,
 		ErrorCodeServerInFlight, ErrorCodeServerLimit, ErrorCodeServerReserved, ErrorCodeSpamComplaintLocked,
 		ErrorCodeStreamArchived, ErrorCodeStreamExists, ErrorCodeStreamKindNotAllowed,
 		ErrorCodeStreamNotBroadcast, ErrorCodeStreamNotFound, ErrorCodeStreamNotSendable,

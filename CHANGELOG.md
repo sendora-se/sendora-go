@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.2.0
+
+- A server key can be made to only send. `CreateTokenRequest` has the new
+  field `Access`, which can be `sendora.TokenAccessSendOnly`, and
+  `CreateServerRequest` has `TokenAccess` for the server's first key. Left
+  empty, a key has full access to its server, as every key made before has.
+  In the dashboard, choose between the two as you create the key.
+- A send-only key sends email, batches and broadcasts, signs in to SMTP and
+  reads its own server. Every other call with it fails with the new error
+  code `send_only_key`, `sendora.ErrorCodeSendOnlyKey`.
+- Every key in an answer has `Access`, of the new type `TokenAccess`, which
+  never changes.
+- The documentation of a suppression says which message its `MessageID`
+  names, and that its `CreatedAt` moves when a spam complaint or an
+  unsubscribe replaces another reason.
+- The documentation of an attachment's `ContentType` says that a text file
+  may name its charset, as in `text/plain; charset=iso-8859-1`. Without
+  one, Sendora labels a text file `utf-8` when its bytes are valid UTF-8.
+
 ## 1.1.0
 
 - A server can be locked to chosen sending domains. `CreateServerRequest`

@@ -59,8 +59,10 @@ type SuppressionPage struct {
 type Suppression struct {
 	// StreamID is the stream whose list holds the address.
 	StreamID string `json:"streamId"`
-	// MessageID is the message whose bounce or complaint put the address on
-	// the list, or nil for none.
+	// MessageID is the message that bounced, or that the recipient reported
+	// as spam or unsubscribed from. It is nil for an address that no message
+	// put on the list, and once the message has left the log or the recipient
+	// is erased.
 	MessageID *string `json:"messageId"`
 	// Address is the address, in lower case.
 	Address string `json:"address"`
@@ -68,7 +70,9 @@ type Suppression struct {
 	// lifts a hard bounce or an address added by hand, and only Sendora's
 	// support lifts a spam complaint or an unsubscribe.
 	Reason SuppressionReason `json:"reason"`
-	// CreatedAt is when the address was put on the list, in UTC.
+	// CreatedAt is when the address was put on the list, or when the
+	// recipient's spam complaint or unsubscribe replaced a hard bounce or an
+	// address added by hand, in UTC.
 	CreatedAt time.Time `json:"createdAt"`
 }
 

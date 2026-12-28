@@ -41,6 +41,10 @@ type CreateServerRequest struct {
 	// 100 of the account's sending domains, verified or not. Set it with
 	// [SendsFromChosenDomains], and only then.
 	ChosenDomains DomainNames `json:"chosenDomains,omitzero"`
+	// TokenAccess says what the server's first key may do, everything inside
+	// the server unless set, and never changes after. [TokenAccessSendOnly]
+	// makes a key that can only send.
+	TokenAccess TokenAccess `json:"tokenAccess,omitzero"`
 }
 
 // UpdateServerRequest is a change to a server, as [ServersResource.Update]
@@ -267,6 +271,7 @@ func (request CreateServerRequest) shown() shown {
 		fieldOf("Mode", request.Mode != ""),
 		fieldOf("SendsFrom", request.SendsFrom != ""),
 		fieldOf("ChosenDomains", request.ChosenDomains != DomainNames{}),
+		fieldOf("TokenAccess", request.TokenAccess != ""),
 	}}
 }
 
