@@ -139,6 +139,13 @@ event is in it. Both sit in the module cache, under
   server may also send from any address at `simulator.sendora.se`. A verified
   domain whose record goes missing keeps sending for 24 hours
   (`FailingSince`), and a `sendora.RecordCheckDNSError` changes nothing.
+- An email goes unencrypted if the receiving mail server offers no TLS. If
+  the user wants a domain's email encrypted or not sent, set
+  `RequireTLS: new(true)` on the `sendora.UpdateDomainRequest` of
+  `account.Domains.Update(...)`, or on the `sendora.CreateDomainRequest` of
+  `account.Domains.Create(...)`. An email that the receiving server cannot
+  take over TLS then bounces with `5.7.10`, and its address is not
+  suppressed. Never set it without asking the user.
 - A person who asks to be forgotten is erased with the account key.
   `account.Erasures.Create(...)` returns a pending erasure, and
   `account.Erasures.Get(ctx, erasureID)` shows it done within a minute. It

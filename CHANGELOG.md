@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0
+
+- A domain's email can go over TLS or not at all. Set `RequireTLS` with the
+  new `Domains.Update` and its `UpdateDomainRequest`, or on the
+  `CreateDomainRequest` as you add the domain. It is a `*bool`, which
+  `new(true)` sets. An email that the receiving mail server cannot take over
+  TLS then bounces, and its address is not suppressed. An administrator can
+  do the same in the dashboard.
+- Every sending domain in an answer has `RequireTLS`. It is `false` unless
+  somebody sets it.
+
 ## 1.2.0
 
 - A server key can be made to only send. `CreateTokenRequest` has the new

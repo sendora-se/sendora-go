@@ -1414,6 +1414,22 @@ func ExampleDomainsResource_Get() {
 	}
 }
 
+func ExampleDomainsResource_Update() {
+	account, err := sendora.NewAccountClientFromEnv()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// From now on, an email from the domain goes over TLS or bounces.
+	domain, err := account.Domains.Update(context.Background(), "0d7f6a1e-4c0b-4b7e-9d3c-2a1f5e8b9c01",
+		sendora.UpdateDomainRequest{RequireTLS: new(true)})
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Printf("%s requires TLS: %t", domain.DomainID, domain.RequireTLS)
+}
+
 func ExampleDomainsResource_Verify() {
 	account, err := sendora.NewAccountClientFromEnv()
 	if err != nil {

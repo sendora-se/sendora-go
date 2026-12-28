@@ -10,9 +10,10 @@ import (
 
 const domainRoute = "/v1/domains/{id}"
 
-// DomainsResource adds, checks and removes the domains that the account
-// sends from. Once a domain's two DNS records are in place, every server of
-// the account sends from it, except one that is locked to other domains.
+// DomainsResource adds, changes, checks and removes the domains that the
+// account sends from. Once a domain's two DNS records are in place, every
+// server of the account sends from it, except one that is locked to other
+// domains.
 type DomainsResource struct {
 	// A closure, so that no printer that reads fields by reflection reaches
 	// the key or the connections.
@@ -24,6 +25,22 @@ type DomainsResource struct {
 type CreateDomainRequest struct {
 	// Domain is the domain that mail is sent from, such as example.se.
 	Domain string `json:"domain"`
+	// RequireTLS says whether the domain's mail goes over TLS or not at all.
+	// When true, which new(true) sets, an email that the receiving mail
+	// server cannot take over TLS bounces. When false or nil, TLS is used
+	// wherever that server offers it.
+	RequireTLS *bool `json:"requireTls,omitzero"`
+}
+
+// UpdateDomainRequest is a change to a sending domain, as
+// [DomainsResource.Update] takes it.
+type UpdateDomainRequest struct {
+	// RequireTLS says whether the domain's mail goes over TLS or not at all.
+	// When true, which new(true) sets, an email that the receiving mail
+	// server cannot take over TLS bounces. When false, TLS is used wherever
+	// that server offers it. The API refuses nil, so a change that leaves
+	// the field out never ends the demand.
+	RequireTLS *bool `json:"requireTls"`
 }
 
 // DomainList is every sending domain of the account, as
@@ -64,6 +81,11 @@ type SendingDomain struct {
 	ReturnPath CNAMERecord `json:"returnPath"`
 	// DKIM is the TXT record that holds the domain's DKIM public key.
 	DKIM TXTRecord `json:"dkim"`
+	// RequireTLS reports whether the domain's mail goes over TLS or not at
+	// all. When true, an email that the receiving mail server cannot take
+	// over TLS bounces. When false, TLS is used wherever that server offers
+	// it.
+	RequireTLS bool `json:"requireTls"`
 }
 
 // VerifiedDomain is a sending domain as it stands after a check, and what
@@ -96,6 +118,11 @@ type VerifiedDomain struct {
 	ReturnPath CNAMERecord `json:"returnPath"`
 	// DKIM is the TXT record that holds the domain's DKIM public key.
 	DKIM TXTRecord `json:"dkim"`
+	// RequireTLS reports whether the domain's mail goes over TLS or not at
+	// all. When true, an email that the receiving mail server cannot take
+	// over TLS bounces. When false, TLS is used wherever that server offers
+	// it.
+	RequireTLS bool `json:"requireTls"`
 	// Check holds what each lookup of this check found.
 	Check DomainCheck `json:"check"`
 }
@@ -127,18 +154,8 @@ type DomainCheck struct {
 // of the request is not UTF-8.
 func (resource DomainsResource) Create(ctx context.Context, request CreateDomainRequest, options ...CallOption,
 ) (*SendingDomain, error) {
-	body, err := bodyOf(request)
-	if err != nil {
-		return nil, err
-	}
-
-	created, err := call{operation: "Domains.Create", method: http.MethodPost, route: "/v1/domains", body: body}.
-		under(options)
-	if err != nil {
-		return nil, err
-	}
-
-	return answerOf[SendingDomain](ctx, resource.calls(), created)
+	return resource.written(ctx, call{operation: "Domains.Create", method: http.MethodPost, route: "/v1/domains"},
+		request, options)
 }
 
 // List returns every sending domain of the account, with the state of its
@@ -173,6 +190,26 @@ func (resource DomainsResource) Get(ctx context.Context, domainID string, option
 	}
 
 	return answerOf[SendingDomain](ctx, resource.calls(), request)
+}
+
+// Update sets whether mail from the domain goes over TLS or not at all. The
+// change holds for every email accepted from then on, whichever server, key
+// or stream sends it. An email accepted before keeps what held then. A
+// change that sets nothing fails with [ErrorCodeInvalidRequest], and an id
+// that is no domain of the account with [ErrorCodeNotFound].
+//
+// Update fails with an error that wraps [ErrInvalidArgument], before any
+// request, when domainID is empty, . or .., or not UTF-8.
+func (resource DomainsResource) Update(ctx context.Context, domainID string, request UpdateDomainRequest,
+	options ...CallOption,
+) (*SendingDomain, error) {
+	escaped, err := segment("domainID", domainID)
+	if err != nil {
+		return nil, err
+	}
+
+	return resource.written(ctx, call{operation: "Domains.Update", method: http.MethodPatch, route: domainRoute,
+		ids: []string{escaped}, idempotent: true}, request, options)
 }
 
 // Verify looks both records up now, rather than waiting for Sendora's own
@@ -233,6 +270,23 @@ func (resource DomainsResource) LogValue() slog.Value {
 	return resource.shown().logValue()
 }
 
+func (resource DomainsResource) written(ctx context.Context, unwritten call, request any, options []CallOption,
+) (*SendingDomain, error) {
+	body, err := bodyOf(request)
+	if err != nil {
+		return nil, err
+	}
+
+	unwritten.body = body
+
+	written, err := unwritten.under(options)
+	if err != nil {
+		return nil, err
+	}
+
+	return answerOf[SendingDomain](ctx, resource.calls(), written)
+}
+
 func (DomainsResource) shown() shown {
 	return shown{typeName: "DomainsResource"}
 }
@@ -249,7 +303,25 @@ func (request CreateDomainRequest) LogValue() slog.Value {
 }
 
 func (request CreateDomainRequest) shown() shown {
-	return shown{typeName: "CreateDomainRequest", fields: []field{fieldOf("Domain", request.Domain != "")}}
+	return shown{typeName: "CreateDomainRequest", fields: []field{
+		fieldOf("Domain", request.Domain != ""),
+		fieldOf("RequireTLS", request.RequireTLS != nil),
+	}}
+}
+
+// Format prints the type and the names of the fields set, never their
+// values, under every verb.
+func (request UpdateDomainRequest) Format(state fmt.State, verb rune) {
+	request.shown().format(state, verb)
+}
+
+// LogValue logs what Format prints, as a group.
+func (request UpdateDomainRequest) LogValue() slog.Value {
+	return request.shown().logValue()
+}
+
+func (request UpdateDomainRequest) shown() shown {
+	return shown{typeName: "UpdateDomainRequest", fields: []field{fieldOf("RequireTLS", request.RequireTLS != nil)}}
 }
 
 // Format prints the type and the names of the fields set, never their
@@ -288,6 +360,7 @@ func (domain SendingDomain) shown() shown {
 		fieldOf("FailingSince", domain.FailingSince != nil),
 		fieldOf("ReturnPath", domain.ReturnPath != CNAMERecord{}),
 		fieldOf("DKIM", domain.DKIM != TXTRecord{}),
+		fieldOf("RequireTLS", domain.RequireTLS),
 	}}
 }
 
@@ -312,6 +385,7 @@ func (verified VerifiedDomain) shown() shown {
 		fieldOf("FailingSince", verified.FailingSince != nil),
 		fieldOf("ReturnPath", verified.ReturnPath != CNAMERecord{}),
 		fieldOf("DKIM", verified.DKIM != TXTRecord{}),
+		fieldOf("RequireTLS", verified.RequireTLS),
 		fieldOf("Check", verified.Check != DomainCheck{}),
 	}}
 }
