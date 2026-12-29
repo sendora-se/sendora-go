@@ -84,12 +84,17 @@ type TimelineEvent struct {
 	Type TimelineEventType `json:"type"`
 	// At is when it happened, in UTC.
 	At time.Time `json:"at"`
-	// Code is the SMTP status code that the receiver answered, or nil.
+	// Code is the SMTP status code that came with Details: the receiver's,
+	// or that of Sendora's mail server where it wrote the text. It is nil
+	// when there was none.
 	Code *int64 `json:"code"`
-	// Details is the receiver's response text, or nil.
+	// Details is the receiver's reply. When it gave none, as when its server
+	// did not answer, Sendora or its mail server wrote the text. It is nil
+	// when there is no text.
 	Details *string `json:"details"`
 	// Classification is how a bounce was classified, such as
-	// InvalidRecipient, or nil.
+	// InvalidRecipient, or SendoraFailure when the message never left
+	// Sendora. It is nil when Sendora cannot tell.
 	Classification *string `json:"classification"`
 	// Tracking is what tracking knows of an open or a click, or nil for any
 	// other event.

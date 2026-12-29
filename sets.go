@@ -54,14 +54,16 @@ const (
 	RecipientStatusQueued RecipientStatus = "queued"
 	// RecipientStatusDelivered means that the receiver accepted the message.
 	RecipientStatusDelivered RecipientStatus = "delivered"
-	// RecipientStatusDeferred means that the receiver asked Sendora to try
-	// later, which it will.
+	// RecipientStatusDeferred means that the message waits, and that Sendora
+	// tries again on its own. The last event says why.
 	RecipientStatusDeferred RecipientStatus = "deferred"
-	// RecipientStatusBounced means that the receiver refused the message, or
-	// that a bounce report came by mail.
+	// RecipientStatusBounced means that the receiver refused the message, that
+	// a bounce report came by mail, or that Sendora gave up on the message, as
+	// when it found no mail server for the domain or a fault at Sendora kept
+	// the message from leaving (SendoraFailure).
 	RecipientStatusBounced RecipientStatus = "bounced"
-	// RecipientStatusExpired means that the receiver was still deferring
-	// after three days, so Sendora gave up.
+	// RecipientStatusExpired means that the message still waited after three
+	// days, so Sendora gave up.
 	RecipientStatusExpired RecipientStatus = "expired"
 )
 
@@ -91,13 +93,15 @@ const (
 	TimelineEventTypeReception TimelineEventType = "Reception"
 	// TimelineEventTypeDelivery means that the receiver accepted the message.
 	TimelineEventTypeDelivery TimelineEventType = "Delivery"
-	// TimelineEventTypeBounce means that the receiver refused the message.
+	// TimelineEventTypeBounce means that the receiver refused the message, or
+	// that Sendora gave up on it.
 	TimelineEventTypeBounce TimelineEventType = "Bounce"
-	// TimelineEventTypeTransientFailure means that the receiver asked Sendora
-	// to try later.
+	// TimelineEventTypeTransientFailure means that the message waits for
+	// another try, as when the receiver asked for that or its server did not
+	// answer.
 	TimelineEventTypeTransientFailure TimelineEventType = "TransientFailure"
-	// TimelineEventTypeExpiration means that the receiver was still deferring
-	// after three days, so Sendora gave up.
+	// TimelineEventTypeExpiration means that the message still waited after
+	// three days, so Sendora gave up.
 	TimelineEventTypeExpiration TimelineEventType = "Expiration"
 	// TimelineEventTypeAdminBounce means that Sendora stopped the message in
 	// its mail server.
@@ -116,8 +120,7 @@ const (
 	// TimelineEventTypeRejection means that Sendora's mail server refused the
 	// message.
 	TimelineEventTypeRejection TimelineEventType = "Rejection"
-	// TimelineEventTypeDelayed means that Sendora's mail server delayed the
-	// message.
+	// TimelineEventTypeDelayed means that the message waits for its turn.
 	TimelineEventTypeDelayed TimelineEventType = "Delayed"
 	// TimelineEventTypeOpen means that a tracked copy's pixel loaded.
 	TimelineEventTypeOpen TimelineEventType = "Open"
@@ -411,8 +414,8 @@ const (
 	WebhookEventNameDelivered WebhookEventName = "delivered"
 	// WebhookEventNameBounced means that a message bounced.
 	WebhookEventNameBounced WebhookEventName = "bounced"
-	// WebhookEventNameDeferred means that a receiver asked Sendora to try a
-	// message later. Several may follow.
+	// WebhookEventNameDeferred means that a message waits, and that Sendora
+	// tries again on its own. Several may follow.
 	WebhookEventNameDeferred WebhookEventName = "deferred"
 	// WebhookEventNameSpamComplaint means that a recipient reported a message
 	// as spam.

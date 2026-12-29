@@ -101,8 +101,8 @@ func WithOccurredAt(occurred time.Time) EventOption {
 	})
 }
 
-// WithSoftBounce makes a bounce soft: its details say that the address did
-// not go on the stream's suppression list. The example's bounce is hard.
+// WithSoftBounce makes a bounce soft, which leaves the address off the
+// stream's suppression list. The example's bounce is hard.
 func WithSoftBounce() EventOption {
 	return eventOption(func(event sendora.Event) {
 		if bounced, ok := event.(*sendora.BouncedEvent); ok {

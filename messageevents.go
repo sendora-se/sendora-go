@@ -25,51 +25,60 @@ type DeliveredDetails struct {
 }
 
 // BouncedEvent is the bounced event: the receiver refused a message for
-// good, or Sendora gave up on it. Details.Hard reports whether the
-// recipient is now on the stream's suppression list.
+// good, or Sendora gave up on it. Sendora gives up, for example, when it
+// finds no mail server for the domain, when the message expires, or when a
+// fault at Sendora keeps the message from leaving (SendoraFailure).
 type BouncedEvent struct {
 	EventInfo
 	MessageInfo
 
-	// Details holds what the receiver answered and how the bounce was read.
+	// Details holds why the message bounced, and whether it was a hard bounce.
 	Details BouncedDetails `json:"details"`
 }
 
-// BouncedDetails is what the receiver answered a bounced message, and how
-// Sendora read the bounce.
+// BouncedDetails is why a message bounced.
 type BouncedDetails struct {
-	// Code is the SMTP status that the receiver answered, or nil when it gave
-	// none.
+	// Code is the SMTP status code that came with Response: the receiver's,
+	// or that of Sendora's mail server where it wrote the text. It is nil
+	// when there was none.
 	Code *int64 `json:"code"`
-	// Response is the receiver's answer in words, or nil when it gave none.
+	// Response is the receiver's reply. When it gave none, as when its server
+	// did not answer, Sendora or its mail server wrote the text. It is nil
+	// when there is no text.
 	Response *string `json:"response"`
 	// Classification is how the bounce was classified, such as
-	// InvalidRecipient, or nil when it was not.
+	// InvalidRecipient, or SendoraFailure when the message never left
+	// Sendora. It is nil when Sendora cannot tell.
 	Classification *string `json:"classification"`
-	// Hard reports whether the address is now on the stream's suppression
-	// list.
+	// Hard reports whether it was a hard bounce. That puts the address on the
+	// stream's suppression list, unless the bounce came in before the address
+	// was lifted from the list.
 	Hard bool `json:"hard"`
-	// Expired reports whether the message expired after the receiver
-	// deferred it again and again, rather than being refused.
+	// Expired reports whether the message expired after repeated deferrals,
+	// rather than being refused.
 	Expired bool `json:"expired"`
 }
 
-// DeferredEvent is the deferred event: the receiver asked Sendora to try a
-// message again later. Several may follow.
+// DeferredEvent is the deferred event: a message waits, and Sendora tries
+// again on its own. The receiver asked for that, its server did not answer,
+// or Sendora holds the message back for a while. Several may follow.
 type DeferredEvent struct {
 	EventInfo
 	MessageInfo
 
-	// Details holds what the receiver answered.
+	// Details holds why the message waits.
 	Details DeferredDetails `json:"details"`
 }
 
-// DeferredDetails is what the receiver answered a deferred message.
+// DeferredDetails is why a message waits.
 type DeferredDetails struct {
-	// Code is the SMTP status that the receiver answered, or nil when it gave
-	// none.
+	// Code is the SMTP status code that came with Response: the receiver's,
+	// or that of Sendora's mail server where it wrote the text. It is nil
+	// when there was none.
 	Code *int64 `json:"code"`
-	// Response is the receiver's answer in words, or nil when it gave none.
+	// Response is the receiver's reply. When it gave none, as when its server
+	// did not answer, Sendora or its mail server wrote the text. It is nil
+	// when there is no text.
 	Response *string `json:"response"`
 }
 
