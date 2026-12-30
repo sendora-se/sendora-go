@@ -22,7 +22,7 @@ const (
 	// MessageStatusInjected means that Sendora's mail server has the message.
 	MessageStatusInjected MessageStatus = "injected"
 	// MessageStatusFailed means that the message never reached Sendora's mail
-	// server.
+	// server, or that a cancel of its broadcast stopped it.
 	MessageStatusFailed MessageStatus = "failed"
 )
 
@@ -346,17 +346,17 @@ const AcceptedBroadcastStatusAccepted AcceptedBroadcastStatus = "accepted"
 type BroadcastStatus string
 
 const (
-	// BroadcastStatusAccepted means that no message of the broadcast has left
-	// yet.
+	// BroadcastStatusAccepted means that no message of the broadcast is handed
+	// to the mail server yet.
 	BroadcastStatusAccepted BroadcastStatus = "accepted"
-	// BroadcastStatusProcessing means that the broadcast's messages are
-	// leaving.
+	// BroadcastStatusProcessing means that the broadcast's messages are being
+	// handed to the mail server.
 	BroadcastStatusProcessing BroadcastStatus = "processing"
-	// BroadcastStatusCompleted means that every message of the broadcast has
-	// left or failed.
+	// BroadcastStatusCompleted means that every message of the broadcast is
+	// handed over or has failed.
 	BroadcastStatusCompleted BroadcastStatus = "completed"
 	// BroadcastStatusCancelled means that the broadcast was cancelled, and
-	// the messages that had not left by then failed.
+	// the messages that had not left Sendora by then count as failed.
 	BroadcastStatusCancelled BroadcastStatus = "cancelled"
 )
 

@@ -67,8 +67,8 @@ type MessageAttachment struct {
 	Name string `json:"name"`
 	// ContentType is the content's media type.
 	ContentType string `json:"contentType"`
-	// ContentID is the id that the HTML's cid: reference names, for an
-	// inline image, or nil for a file that is no inline image.
+	// ContentID is the id that the file was sent with, which the HTML names
+	// after cid: to show it, or nil for none.
 	ContentID *string `json:"contentId"`
 	// Size is the file's size in bytes, before encoding.
 	Size int64 `json:"size"`

@@ -60,8 +60,8 @@ func (address Address) shown() shown {
 
 // Attachment is a file that goes with a message.
 type Attachment struct {
-	// Name is the file's name as the recipient sees it, such as kvitto.pdf,
-	// without a slash or a backslash.
+	// Name is the file's name as the recipient sees it, such as kvitto.pdf.
+	// Of a path, its last part counts.
 	Name string `json:"name"`
 	// Content is the file's bytes, such as those that os.ReadFile returns.
 	// The SDK sends them in base64.
@@ -72,8 +72,9 @@ type Attachment struct {
 	// file utf-8 when its bytes are valid UTF-8. The API refuses any other
 	// parameter.
 	ContentType string `json:"contentType,omitzero"`
-	// ContentID makes the file an inline image, which the HTML shows with
-	// cid: and the id, as in <img src="cid:logo">.
+	// ContentID lets the HTML show the file with cid: and the id, as in
+	// <img src="cid:logo">. A file whose id the HTML does not name goes as an
+	// ordinary attachment.
 	ContentID string `json:"contentId,omitzero"`
 }
 

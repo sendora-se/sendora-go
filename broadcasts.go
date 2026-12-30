@@ -153,18 +153,18 @@ type Broadcast struct {
 	// addresses were dropped.
 	Total int64 `json:"total"`
 	// Released is how many messages Sendora has handed to its mail server so
-	// far.
+	// far. Once the broadcast is cancelled, it is how many had left it.
 	Released int64 `json:"released"`
-	// Failed is how many messages could not be handed over, the cancelled
-	// ones included.
+	// Failed is how many messages could not be handed over, or were
+	// stopped by a cancel.
 	Failed int64 `json:"failed"`
 	// Suppressed is how many addresses the API dropped, since they stand on
 	// the stream's suppression list.
 	Suppressed int64 `json:"suppressed"`
 	// SubmittedAt is when the API accepted the broadcast, in UTC.
 	SubmittedAt time.Time `json:"submittedAt"`
-	// CompletedAt is when nothing was left to send, or the broadcast was
-	// cancelled, in UTC, or nil before then.
+	// CompletedAt is when every message was handed over or had failed, or the
+	// broadcast was cancelled, in UTC, or nil before then.
 	CompletedAt *time.Time `json:"completedAt"`
 }
 
@@ -221,8 +221,9 @@ func (resource BroadcastsResource) List(ctx context.Context, query BroadcastQuer
 }
 
 // Get returns a broadcast, how far it has come and what tracking recorded of
-// it. Released and Failed grow as Sendora hands its messages over, and
-// Status is [BroadcastStatusCompleted] once nothing is left.
+// it. Released and Failed grow as Sendora hands its messages to the mail
+// server, and Status is [BroadcastStatusCompleted] once every message is
+// handed over or has failed.
 //
 // Get fails with an error that wraps [ErrInvalidArgument], before any
 // request, when broadcastID is empty, . or .., or not UTF-8.
@@ -242,9 +243,11 @@ func (resource BroadcastsResource) Get(ctx context.Context, broadcastID string, 
 	return answerOf[BroadcastDetail](ctx, resource.calls(), request)
 }
 
-// Cancel cancels a broadcast, and returns it: each message that Sendora has
-// not handed to its mail server yet fails, and one already on its way is
-// delivered. A completed or cancelled broadcast fails with
+// Cancel stops every message of a broadcast that has not left Sendora, also
+// those that wait at its mail server, and returns the broadcast. The
+// messages that it stops count as failed, and Released then counts those
+// that had left. A completed broadcast can be cancelled while any of its
+// messages waits. With no message left to stop, Cancel fails with
 // [ErrorCodeBroadcastNotOpen], as does a cancel repeated after its answer
 // was lost, since the first took effect.
 //

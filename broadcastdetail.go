@@ -28,18 +28,18 @@ type BroadcastDetail struct {
 	// addresses were dropped.
 	Total int64 `json:"total"`
 	// Released is how many messages Sendora has handed to its mail server so
-	// far.
+	// far. Once the broadcast is cancelled, it is how many had left it.
 	Released int64 `json:"released"`
-	// Failed is how many messages could not be handed over, the cancelled
-	// ones included.
+	// Failed is how many messages could not be handed over, or were
+	// stopped by a cancel.
 	Failed int64 `json:"failed"`
 	// Suppressed is how many addresses the API dropped, since they stand on
 	// the stream's suppression list.
 	Suppressed int64 `json:"suppressed"`
 	// SubmittedAt is when the API accepted the broadcast, in UTC.
 	SubmittedAt time.Time `json:"submittedAt"`
-	// CompletedAt is when nothing was left to send, or the broadcast was
-	// cancelled, in UTC, or nil before then.
+	// CompletedAt is when every message was handed over or had failed, or the
+	// broadcast was cancelled, in UTC, or nil before then.
 	CompletedAt *time.Time `json:"completedAt"`
 	// Opened counts the recipients with an open, machines' opens included,
 	// or with a click that was likely a person's.

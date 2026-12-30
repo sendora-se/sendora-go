@@ -26,8 +26,8 @@ const (
 	ErrorCodeAccountNotActive ErrorCode = "account_not_active"
 	// ErrorCodeAccountPaused is a 403: Sendora has paused the account.
 	ErrorCodeAccountPaused ErrorCode = "account_paused"
-	// ErrorCodeBroadcastNotOpen is a 409: the broadcast is completed or
-	// cancelled already, so nothing is left to cancel.
+	// ErrorCodeBroadcastNotOpen is a 409: the broadcast is cancelled already,
+	// or completed with no message left to stop.
 	ErrorCodeBroadcastNotOpen ErrorCode = "broadcast_not_open"
 	// ErrorCodeContentExpired is a 410: the received message's content is
 	// gone, since its stream's window has passed.
@@ -182,8 +182,8 @@ const (
 	// ErrorCodeTrackingNotConfirmed is a 409: an administrator has not yet
 	// switched tracking on in the dashboard.
 	ErrorCodeTrackingNotConfirmed ErrorCode = "tracking_not_confirmed"
-	// ErrorCodeTrackingUnavailable is a 403: tracking is not open to the
-	// account.
+	// ErrorCodeTrackingUnavailable is a 403: Sendora has withdrawn tracking
+	// from the account.
 	ErrorCodeTrackingUnavailable ErrorCode = "tracking_unavailable"
 	// ErrorCodeUnauthorized is a 401: the key is missing, malformed or
 	// revoked.

@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.1
+
+- The documentation and the README say what a cancel of a broadcast does now.
+  It also stops the messages that wait at the mail server, and works on a
+  completed broadcast while any of them waits. After it, `Released` counts
+  only the messages that had left. A message that it stopped has the status
+  `MessageStatusFailed`.
+- They say that `tracking_unavailable` means that Sendora has withdrawn
+  tracking from the account.
+- The documentation of `Attachment` says that a `Name` may be a path, whose
+  last part counts. A file whose `ContentID` the HTML does not name goes as
+  an ordinary attachment. No code changes.
+
 ## 1.4.0
 
 - A domain can get a new DKIM key while its mail goes on. Create one with the
