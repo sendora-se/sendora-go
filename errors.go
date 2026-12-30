@@ -15,8 +15,8 @@ import (
 
 // ErrInvalidArgument is wrapped by each error that a mistake in the calling
 // code causes, such as a missing or malformed key. Such an error comes
-// before any request, and its message names the parameter or the variable
-// at fault, never its value.
+// before any request. Its message names the parameter or the variable at
+// fault, and shows no value of yours.
 var ErrInvalidArgument = errors.New("sendora: invalid argument")
 
 // The longest wait in whole seconds that a time.Duration holds, about 292

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.2
+
+- `Inbound.Get`, `Inbound.Raw` and `Inbound.Attachment` return an error that
+  wraps `ErrInvalidArgument` before any request if the message's id is
+  `domains`. The API has another route there. Until now, `Inbound.Get`
+  returned an empty message. No other call changes.
+- The test server in `sendoratest` answers a replay as the API does: the
+  delivery keeps its count of attempts.
+
 ## 1.3.1
 
 - The documentation of `TimelineEvent`, `BouncedDetails` and

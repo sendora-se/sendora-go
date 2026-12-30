@@ -238,7 +238,8 @@ expression.
 
 A string must be UTF-8. One that is not fails before any request, with an
 error that wraps `sendora.ErrInvalidArgument`. So does an id that is empty,
-`.` or `..`. The message names the field or the parameter, never its value.
+`.` or `..`, and `domains` as a received message's id. The message names the
+field or the parameter, and shows no value of yours.
 
 ### Answers
 
@@ -1210,9 +1211,9 @@ way, as on a certificate that fails verification. It is also false for
 Two kinds of failure are no `*sendora.Error`:
 
 - A mistake in your code fails before any request, with an error that wraps
-  `sendora.ErrInvalidArgument`. That covers a bad option, an empty id, a
-  string that is not UTF-8 and an idempotency key that breaks its rule. The
-  message names the parameter or the field, never its value.
+  `sendora.ErrInvalidArgument`. That covers a bad option or id, a string that
+  is not UTF-8 and an idempotency key that breaks its rule. The message names
+  the parameter or the field, and shows no value of yours.
 - A call that your context ends returns the context's own error, such as
   `context.DeadlineExceeded`, as it is. A send that it ended may still have
   reached the API.
@@ -1237,6 +1238,11 @@ default:
 ```
 
 A request can send a newer value too, as `sendora.StreamKind("newer_kind")`.
+
+A batch's result differs, since its `Status` decides its type. A new
+`Status` has no type, so `Email.SendBatch` fails with
+`unexpected_response`. The batch took effect, and a retry under the error's
+`IdempotencyKey()` sends nothing twice.
 
 A field newer than your release is skipped as the answer is read. Upgrade
 to read it. An error keeps the API's error whole in `JSON()`, and a refused

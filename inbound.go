@@ -184,10 +184,10 @@ func (resource InboundResource) SearchAll(ctx context.Context, search InboundSea
 // [ErrorCodeNotFound], and content that cannot be opened with
 // [ErrorCodeContentUnreadable]. Get fails with an error that wraps
 // [ErrInvalidArgument], before any request, when inboundMessageID is empty,
-// . or .., or not UTF-8.
+// ., .. or domains, or not UTF-8.
 func (resource InboundResource) Get(ctx context.Context, inboundMessageID string, options ...CallOption,
 ) (*InboundMessageDetail, error) {
-	escaped, err := segment("inboundMessageID", inboundMessageID)
+	escaped, err := messageSegment(inboundMessageID)
 	if err != nil {
 		return nil, err
 	}
@@ -211,10 +211,10 @@ func (resource InboundResource) Get(ctx context.Context, inboundMessageID string
 // [ErrorCodeContentUnreadable]. An id that is no received message of the
 // server fails with [ErrorCodeNotFound]. Raw fails with an error that wraps
 // [ErrInvalidArgument], before any request, when inboundMessageID is empty,
-// . or .., or not UTF-8.
+// ., .. or domains, or not UTF-8.
 func (resource InboundResource) Raw(ctx context.Context, inboundMessageID string, options ...CallOption,
 ) ([]byte, error) {
-	escaped, err := segment("inboundMessageID", inboundMessageID)
+	escaped, err := messageSegment(inboundMessageID)
 	if err != nil {
 		return nil, err
 	}
@@ -238,11 +238,11 @@ func (resource InboundResource) Raw(ctx context.Context, inboundMessageID string
 // server, or no attachment of the message, fails with [ErrorCodeNotFound].
 // Attachment fails with an error that wraps [ErrInvalidArgument], before any
 // request, when inboundMessageID or attachmentID is empty, . or .., or not
-// UTF-8.
+// UTF-8, or inboundMessageID is domains.
 func (resource InboundResource) Attachment(ctx context.Context, inboundMessageID, attachmentID string,
 	options ...CallOption,
 ) ([]byte, error) {
-	message, err := segment("inboundMessageID", inboundMessageID)
+	message, err := messageSegment(inboundMessageID)
 	if err != nil {
 		return nil, err
 	}
@@ -274,6 +274,16 @@ func (resource InboundResource) LogValue() slog.Value {
 
 func (InboundResource) shown() shown {
 	return shown{typeName: "InboundResource"}
+}
+
+// The API keeps the server's inbound domains at /v1/inbound/domains.
+func messageSegment(inboundMessageID string) (string, error) {
+	if inboundMessageID == "domains" {
+		return "", fmt.Errorf("%w: inboundMessageID is domains, which would send the call to another route",
+			ErrInvalidArgument)
+	}
+
+	return segment("inboundMessageID", inboundMessageID)
 }
 
 func inboundPage(ctx context.Context, calls caller, operation string, search InboundSearch, options []CallOption,

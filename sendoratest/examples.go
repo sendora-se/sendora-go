@@ -64,7 +64,7 @@ func operationAnswers() []operationAnswer {
 		{route: "POST /v1/tracking-opt-outs", status: 200, body: `{"address":"anna@example.com","createdAt":"2026-11-06T12:00:00.000Z","messageId":null,"source":"manual"}`},
 		{route: "POST /v1/tracking-opt-outs/delete", status: 204},
 		{route: "POST /v1/webhooks", status: 201, body: `{"createdAt":"2026-09-15T12:00:00.000Z","enabled":true,"events":["delivered","bounced","spam_complaint"],"inboundContent":"full","secret":"whsec_example","secrets":[{"createdAt":"2026-09-15T12:00:00.000Z","secretId":"4a5b6c7d-8e9f-4a0b-8c1d-2e3f4a5b6c7d"}],"streamId":null,"url":"https://example.se/hooks/sendora","webhookId":"7c1e4d2a-0b9f-4a3e-8d6c-5e2f1a9b8c70"}`},
-		{route: "POST /v1/webhooks/{id}/deliveries/{deliveryId}/replay", status: 202, body: `{"attempts":0,"createdAt":"2026-09-15T12:00:02.000Z","deliveredAt":null,"deliveryId":"9e8d7c6b-5a4f-4e3d-9c2b-1a0f9e8d7c60","event":"delivered","inboundMessageId":null,"lastError":null,"lastStatusCode":200,"messageId":"5f432ffd-c005-499b-aa3a-5b8a088ea20e","nextAttemptAt":"2026-09-15T12:05:00.000Z","status":"pending"}`},
+		{route: "POST /v1/webhooks/{id}/deliveries/{deliveryId}/replay", status: 202, body: `{"attempts":9,"createdAt":"2026-09-15T12:00:02.000Z","deliveredAt":null,"deliveryId":"9e8d7c6b-5a4f-4e3d-9c2b-1a0f9e8d7c60","event":"delivered","inboundMessageId":null,"lastError":"http_500","lastStatusCode":500,"messageId":"5f432ffd-c005-499b-aa3a-5b8a088ea20e","nextAttemptAt":"2026-09-16T12:00:00.000Z","status":"pending"}`},
 		{route: "POST /v1/webhooks/{id}/secrets", status: 201, body: `{"createdAt":"2026-09-20T12:00:00.000Z","secret":"whsec_example","secretId":"5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e"}`},
 	}
 }
