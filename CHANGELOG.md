@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.0
+
+- A domain can get a new DKIM key while its mail goes on. Create one with the
+  new `Domains.CreateNewDKIMKey`, and add the DNS record in `NewDKIM`. The
+  old key signs until Sendora finds that record. `Domains.DeleteNewDKIMKey`
+  drops a new key that still waits. An administrator can do both in the
+  dashboard.
+- Every sending domain in an answer has `NewDKIM` and `OldDKIM`. An
+  `OldDKIMRecord` names the record of an earlier key, which may go after
+  `KeepUntil`. The list is of the new type `OldDKIMRecords`, which
+  `NewOldDKIMRecords` makes. `==` compares it, so two domains can still be
+  compared too.
+- The `DomainCheck` that `Domains.Verify` returns has `NewDKIM`.
+
 ## 1.3.2
 
 - `Inbound.Get`, `Inbound.Raw` and `Inbound.Attachment` return an error that

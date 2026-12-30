@@ -8,7 +8,10 @@ import (
 	"time"
 )
 
-const domainRoute = "/v1/domains/{id}"
+const (
+	domainRoute     = "/v1/domains/{id}"
+	newDKIMKeyRoute = "/v1/domains/{id}/new-dkim-key"
+)
 
 // DomainsResource adds, changes, checks and removes the domains that the
 // account sends from. Once a domain's two DNS records are in place, every
@@ -81,6 +84,15 @@ type SendingDomain struct {
 	ReturnPath CNAMERecord `json:"returnPath"`
 	// DKIM is the TXT record that holds the domain's DKIM public key.
 	DKIM TXTRecord `json:"dkim"`
+	// NewDKIM is the TXT record of a new DKIM key that waits for it, or nil.
+	// The key in DKIM goes on signing the domain's mail until Sendora finds
+	// this record. Then this key signs and stands in DKIM.
+	NewDKIM *NewDKIMRecord `json:"newDkim"`
+	// OldDKIM holds the TXT records of earlier DKIM keys, the oldest first.
+	// Mail signed with such a key may still be on its way, so its record must
+	// stay until its KeepUntil. An entry goes once Sendora finds that its
+	// record is gone.
+	OldDKIM OldDKIMRecords `json:"oldDkim"`
 	// RequireTLS reports whether the domain's mail goes over TLS or not at
 	// all. When true, an email that the receiving mail server cannot take
 	// over TLS bounces. When false, TLS is used wherever that server offers
@@ -118,6 +130,15 @@ type VerifiedDomain struct {
 	ReturnPath CNAMERecord `json:"returnPath"`
 	// DKIM is the TXT record that holds the domain's DKIM public key.
 	DKIM TXTRecord `json:"dkim"`
+	// NewDKIM is the TXT record of a new DKIM key that waits for it, or nil.
+	// The key in DKIM goes on signing the domain's mail until Sendora finds
+	// this record. Then this key signs and stands in DKIM.
+	NewDKIM *NewDKIMRecord `json:"newDkim"`
+	// OldDKIM holds the TXT records of earlier DKIM keys, the oldest first.
+	// Mail signed with such a key may still be on its way, so its record must
+	// stay until its KeepUntil. An entry goes once Sendora finds that its
+	// record is gone.
+	OldDKIM OldDKIMRecords `json:"oldDkim"`
 	// RequireTLS reports whether the domain's mail goes over TLS or not at
 	// all. When true, an email that the receiving mail server cannot take
 	// over TLS bounces. When false, TLS is used wherever that server offers
@@ -133,6 +154,10 @@ type DomainCheck struct {
 	ReturnPath RecordCheck `json:"returnPath"`
 	// DKIM is what the lookup of the DKIM key's TXT record found.
 	DKIM RecordCheck `json:"dkim"`
+	// NewDKIM is what the lookup of a new DKIM key's TXT record found, or nil
+	// when no new key waits, or no longer does since this check found its
+	// record.
+	NewDKIM *RecordCheck `json:"newDkim"`
 }
 
 // Create adds a domain with a DKIM key of its own, and returns the two
@@ -212,13 +237,14 @@ func (resource DomainsResource) Update(ctx context.Context, domainID string, req
 		ids: []string{escaped}, idempotent: true}, request, options)
 }
 
-// Verify looks both records up now, rather than waiting for Sendora's own
+// Verify looks the records up now, rather than waiting for Sendora's own
 // check, and returns the domain as it then stands with what each lookup
 // found. A lookup that fails at the resolver changes nothing. A check that
 // starts the warning of a verified domain, or ends its verification, mails
-// the account's administrators, as Sendora's own checks do. A check repeated
-// after its answer was lost looks the records up once more. An id that is no
-// domain of the account fails with [ErrorCodeNotFound].
+// the account's administrators, as Sendora's own checks do. A new DKIM key
+// signs from the check that finds its record. A check repeated after its
+// answer was lost looks the records up once more. An id that is no domain of
+// the account fails with [ErrorCodeNotFound].
 //
 // Verify fails with an error that wraps [ErrInvalidArgument], before any
 // request, when domainID is empty, . or .., or not UTF-8.
@@ -236,6 +262,57 @@ func (resource DomainsResource) Verify(ctx context.Context, domainID string, opt
 	}
 
 	return answerOf[VerifiedDomain](ctx, resource.calls(), request)
+}
+
+// CreateNewDKIMKey creates a new DKIM key beside the one that signs the
+// domain's mail, the first step to rotate the key. Add the DNS record in the
+// domain's NewDKIM, and leave the record that is there. Sendora looks for the
+// new one at least once an hour, and [DomainsResource.Verify] looks now. From
+// the check that finds it, the new key signs and the old key is gone.
+//
+// If a new key waited already, NewDKIM holds that one. An id that is no
+// domain of the account fails with [ErrorCodeNotFound].
+//
+// CreateNewDKIMKey fails with an error that wraps [ErrInvalidArgument],
+// before any request, when domainID is empty, . or .., or not UTF-8.
+func (resource DomainsResource) CreateNewDKIMKey(ctx context.Context, domainID string, options ...CallOption,
+) (*SendingDomain, error) {
+	escaped, err := segment("domainID", domainID)
+	if err != nil {
+		return nil, err
+	}
+
+	// While a new key waits, a repeat answers that same key.
+	request, err := call{operation: "Domains.CreateNewDKIMKey", method: http.MethodPost, route: newDKIMKeyRoute,
+		ids: []string{escaped}, idempotent: true}.under(options)
+	if err != nil {
+		return nil, err
+	}
+
+	return answerOf[SendingDomain](ctx, resource.calls(), request)
+}
+
+// DeleteNewDKIMKey deletes the new DKIM key while it waits for its DNS
+// record. The key that signs goes on signing. The call fails with
+// [ErrorCodeNotFound] when the account has no domain with the id, or no new
+// key waits, such as when it signs already. So does a delete repeated after
+// its answer was lost, since the first took effect.
+//
+// DeleteNewDKIMKey fails with an error that wraps [ErrInvalidArgument],
+// before any request, when domainID is empty, . or .., or not UTF-8.
+func (resource DomainsResource) DeleteNewDKIMKey(ctx context.Context, domainID string, options ...CallOption) error {
+	escaped, err := segment("domainID", domainID)
+	if err != nil {
+		return err
+	}
+
+	dropped, err := call{operation: "Domains.DeleteNewDKIMKey", method: http.MethodDelete, route: newDKIMKeyRoute,
+		ids: []string{escaped}, idempotent: true}.under(options)
+	if err != nil {
+		return err
+	}
+
+	return nothingOf(ctx, resource.calls(), dropped)
 }
 
 // Delete removes a sending domain. Mail from it is refused from then on, and
@@ -360,6 +437,8 @@ func (domain SendingDomain) shown() shown {
 		fieldOf("FailingSince", domain.FailingSince != nil),
 		fieldOf("ReturnPath", domain.ReturnPath != CNAMERecord{}),
 		fieldOf("DKIM", domain.DKIM != TXTRecord{}),
+		fieldOf("NewDKIM", domain.NewDKIM != nil),
+		fieldOf("OldDKIM", domain.OldDKIM != OldDKIMRecords{}),
 		fieldOf("RequireTLS", domain.RequireTLS),
 	}}
 }
@@ -385,6 +464,8 @@ func (verified VerifiedDomain) shown() shown {
 		fieldOf("FailingSince", verified.FailingSince != nil),
 		fieldOf("ReturnPath", verified.ReturnPath != CNAMERecord{}),
 		fieldOf("DKIM", verified.DKIM != TXTRecord{}),
+		fieldOf("NewDKIM", verified.NewDKIM != nil),
+		fieldOf("OldDKIM", verified.OldDKIM != OldDKIMRecords{}),
 		fieldOf("RequireTLS", verified.RequireTLS),
 		fieldOf("Check", verified.Check != DomainCheck{}),
 	}}
@@ -405,5 +486,6 @@ func (check DomainCheck) shown() shown {
 	return shown{typeName: "DomainCheck", fields: []field{
 		fieldOf("ReturnPath", check.ReturnPath != ""),
 		fieldOf("DKIM", check.DKIM != ""),
+		fieldOf("NewDKIM", check.NewDKIM != nil),
 	}}
 }

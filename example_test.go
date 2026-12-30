@@ -1156,6 +1156,20 @@ func ExampleNewDomainNames() {
 	}
 }
 
+func ExampleNewOldDKIMRecords() {
+	old := sendora.NewOldDKIMRecords(sendora.OldDKIMRecord{
+		Type:      sendora.TXTRecordTypeTXT,
+		Host:      "s1._domainkey.example.se",
+		KeepUntil: time.Date(2027, time.January, 4, 9, 15, 0, 0, time.UTC),
+	})
+
+	for _, record := range old.Records() {
+		if time.Now().After(record.KeepUntil) {
+			log.Printf("%s %s can be removed", record.Type, record.Host)
+		}
+	}
+}
+
 func ExampleServersResource_Create() {
 	account, err := sendora.NewAccountClientFromEnv()
 	if err != nil {
@@ -1443,6 +1457,42 @@ func ExampleDomainsResource_Verify() {
 
 	if !checked.Verified {
 		log.Printf("return path %s, DKIM %s", checked.Check.ReturnPath, checked.Check.DKIM)
+	}
+}
+
+func ExampleDomainsResource_CreateNewDKIMKey() {
+	account, err := sendora.NewAccountClientFromEnv()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	domain, err := account.Domains.CreateNewDKIMKey(context.Background(), "0d7f6a1e-4c0b-4b7e-9d3c-2a1f5e8b9c01")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// The record to add beside the one that is there. The old key signs until
+	// Sendora finds it.
+	if record := domain.NewDKIM; record != nil {
+		log.Printf("%s %s %s", record.Type, record.Host, record.Value)
+	}
+}
+
+func ExampleDomainsResource_DeleteNewDKIMKey() {
+	account, err := sendora.NewAccountClientFromEnv()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	err = account.Domains.DeleteNewDKIMKey(context.Background(), "0d7f6a1e-4c0b-4b7e-9d3c-2a1f5e8b9c01")
+	if errors.Is(err, sendora.ErrorCodeNotFound) {
+		log.Print("No new key waits. It may sign already.")
+
+		return
+	}
+
+	if err != nil {
+		log.Fatal(err)
 	}
 }
 
