@@ -89,8 +89,10 @@ type TimelineEvent struct {
 	// when there was none.
 	Code *int64 `json:"code"`
 	// Details is the receiver's reply. When it gave none, as when its server
-	// did not answer, Sendora or its mail server wrote the text. It is nil
-	// when there is no text.
+	// did not answer, Sendora or its mail server wrote the text. For
+	// TimelineEventTypeFeedback, it is the kind of report: abuse and fraud
+	// are spam complaints, and auth-failure, not-spam, virus and other are
+	// not. It is nil when there is no text.
 	Details *string `json:"details"`
 	// Classification is how a bounce was classified, such as
 	// InvalidRecipient, or SendoraFailure when the message never left

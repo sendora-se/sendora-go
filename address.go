@@ -69,8 +69,9 @@ type Attachment struct {
 	// ContentType is the file's media type, such as application/pdf. Left
 	// empty, it is application/octet-stream. Give a text file its charset, as
 	// in text/plain; charset=iso-8859-1. Without one, Sendora labels a text
-	// file utf-8 when its bytes are valid UTF-8. The API refuses any other
-	// parameter.
+	// file utf-8 when its bytes are valid UTF-8. Sendora leaves out the
+	// type's other parameters. A text/calendar file gets the method that
+	// stands in the file.
 	ContentType string `json:"contentType,omitzero"`
 	// ContentID lets the HTML show the file with cid: and the id, as in
 	// <img src="cid:logo">. A file whose id the HTML does not name goes as an

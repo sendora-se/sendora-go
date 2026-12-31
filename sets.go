@@ -108,8 +108,8 @@ const (
 	TimelineEventTypeAdminBounce TimelineEventType = "AdminBounce"
 	// TimelineEventTypeOOB means that a bounce report arrived later by mail.
 	TimelineEventTypeOOB TimelineEventType = "OOB"
-	// TimelineEventTypeFeedback means that the recipient reported the
-	// message as spam.
+	// TimelineEventTypeFeedback means that the receiver sent a report, such
+	// as a spam complaint. The event's Details gives its kind.
 	TimelineEventTypeFeedback TimelineEventType = "Feedback"
 	// TimelineEventTypeAdminRebind means that Sendora rerouted the message in
 	// its mail server.

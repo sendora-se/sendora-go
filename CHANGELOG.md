@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.2
+
+- The documentation says what a `TimelineEventTypeFeedback` is: a report from
+  the receiver, whose kind stands in `Details`. Only `abuse` and `fraud` are
+  spam complaints. Until now, it called every such event one.
+- The documentation of `Attachment` says that Sendora leaves out the
+  parameters of a file's type other than the charset. Until now, it said that
+  the API refuses such a type, which it no longer does. No code changes.
+
 ## 1.4.1
 
 - The documentation and the README say what a cancel of a broadcast does now.
