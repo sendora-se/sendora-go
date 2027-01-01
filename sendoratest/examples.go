@@ -75,6 +75,7 @@ func refusals() map[sendora.ErrorCode]refusal {
 	return map[sendora.ErrorCode]refusal{
 		"account_not_active":              {status: 403, batch: true, body: `{"error":"account_not_active","message":"The stand-in refused this call, as the test asked."}`},
 		"account_paused":                  {status: 403, batch: true, body: `{"error":"account_paused","message":"The stand-in refused this call, as the test asked."}`},
+		"address_is_sender":               {status: 409, batch: false, body: `{"error":"address_is_sender","message":"The stand-in refused this call, as the test asked."}`},
 		"broadcast_not_open":              {status: 409, batch: false, body: `{"error":"broadcast_not_open","message":"The stand-in refused this call, as the test asked."}`},
 		"content_expired":                 {status: 410, batch: false, body: `{"error":"content_expired","message":"The stand-in refused this call, as the test asked."}`},
 		"content_unreadable":              {status: 409, batch: false, body: `{"error":"content_unreadable","message":"The stand-in refused this call, as the test asked."}`},

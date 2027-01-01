@@ -26,6 +26,9 @@ const (
 	ErrorCodeAccountNotActive ErrorCode = "account_not_active"
 	// ErrorCodeAccountPaused is a 403: Sendora has paused the account.
 	ErrorCodeAccountPaused ErrorCode = "account_paused"
+	// ErrorCodeAddressIsSender is a 409: the account itself sends from the
+	// address to erase, and AllowSender is not true.
+	ErrorCodeAddressIsSender ErrorCode = "address_is_sender"
 	// ErrorCodeBroadcastNotOpen is a 409: the broadcast is cancelled already,
 	// or completed with no message left to stop.
 	ErrorCodeBroadcastNotOpen ErrorCode = "broadcast_not_open"
@@ -235,7 +238,7 @@ func (code ErrorCode) Error() string {
 // does not know, which could hold anything.
 func (code ErrorCode) logged() string {
 	switch code {
-	case ErrorCodeAccountNotActive, ErrorCodeAccountPaused, ErrorCodeBroadcastNotOpen,
+	case ErrorCodeAccountNotActive, ErrorCodeAccountPaused, ErrorCodeAddressIsSender, ErrorCodeBroadcastNotOpen,
 		ErrorCodeContentExpired, ErrorCodeContentUnreadable, ErrorCodeDailyCapReached,
 		ErrorCodeDefaultStream, ErrorCodeDomainExists, ErrorCodeDomainNotFound, ErrorCodeDomainReserved,
 		ErrorCodeFromDomainNotAllowed, ErrorCodeFromDomainNotVerified, ErrorCodeIdempotencyKeyMismatch,

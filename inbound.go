@@ -26,7 +26,8 @@ type InboundSearch struct {
 	// StreamID finds the messages received on a stream of the server.
 	StreamID string `json:"streamId,omitzero"`
 	// From finds the messages from an address, in the envelope or in the
-	// From header.
+	// From header, and those that name it in another header, such as Sender
+	// or Cc.
 	From string `json:"from,omitzero"`
 	// Recipient finds the messages sent to an address of the server's, the
 	// envelope recipient.

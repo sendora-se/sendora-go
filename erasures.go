@@ -21,6 +21,12 @@ type ErasuresResource struct {
 type CreateErasureRequest struct {
 	// Address is the person's e-mail address.
 	Address string `json:"address"`
+	// AllowSender says whether an address that the account itself sends from
+	// may be erased. When true, which new(true) sets, each message sent from
+	// it loses its content, and nobody can bring that back. So never set it
+	// in a program that erases people by itself. When false or nil, such an
+	// address fails with [ErrorCodeAddressIsSender].
+	AllowSender *bool `json:"allowSender,omitzero"`
 }
 
 // Erasure is a request to erase one person's data from every server of the
@@ -38,8 +44,8 @@ type Erasure struct {
 	// Pseudonym is what now stands where the address was written in the
 	// message log, or nil while the erasure is pending.
 	Pseudonym *string `json:"pseudonym"`
-	// Messages is how many sent messages to the address had their content
-	// deleted, or nil while the erasure is pending.
+	// Messages is how many sent messages to or from the address had their
+	// content deleted, or nil while the erasure is pending.
 	Messages *int64 `json:"messages"`
 	// ReceivedMessages is how many received messages from, naming or to the
 	// address had their content deleted, or nil while the erasure is pending.
@@ -52,7 +58,9 @@ type Erasure struct {
 // answer is the pending erasure, which Sendora carries out within a minute,
 // and [ErasuresResource.Get] then gives its outcome. It blocks nothing: later
 // mail to or from the address is sent and received as before. An address
-// that is no e-mail address fails with [ErrorCodeInvalidRequest].
+// that is no e-mail address fails with [ErrorCodeInvalidRequest]. One that
+// the account itself sends from fails with [ErrorCodeAddressIsSender], unless
+// AllowSender is true.
 //
 // Erasing an address again erases nothing more, so a Create whose answer was
 // lost is repeated, which may file a second erasure of the address. Create
@@ -121,7 +129,10 @@ func (request CreateErasureRequest) LogValue() slog.Value {
 }
 
 func (request CreateErasureRequest) shown() shown {
-	return shown{typeName: "CreateErasureRequest", fields: []field{fieldOf("Address", request.Address != "")}}
+	return shown{typeName: "CreateErasureRequest", fields: []field{
+		fieldOf("Address", request.Address != ""),
+		fieldOf("AllowSender", request.AllowSender != nil),
+	}}
 }
 
 // Format prints the type, the erasure's id and the names of the other fields

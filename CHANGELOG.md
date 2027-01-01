@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.5.0
+
+- The API now refuses to erase an address that the account itself sends
+  from, such as `info@example.com`. `Erasures.Create` then fails with the new
+  error code `address_is_sender`, `ErrorCodeAddressIsSender`.
+- The new `AllowSender` of `CreateErasureRequest` erases everything sent from
+  such an address too, when it is true. Nobody can bring that email back, so
+  never set it in a program that erases people by itself.
+- `Messages` of an `Erasure` counts the sent messages to or from the address.
+  Until now, it counted those to it.
+- The documentation says that `From` in an `InboundSearch` also finds messages
+  that name the address in another header, such as `Sender` or `Cc`.
+
 ## 1.4.2
 
 - The documentation says what a `TimelineEventTypeFeedback` is: a report from
