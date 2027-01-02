@@ -36,6 +36,9 @@ type AcceptedBatchItem struct {
 	// Test reports whether the message went to a test server, which
 	// delivers nothing.
 	Test bool `json:"test"`
+	// Suppressed holds the recipients that the message leaves out, as on
+	// [AcceptedEmail].
+	Suppressed SuppressedRecipients `json:"suppressed"`
 	// Index is the message's place in the batch, from 0.
 	Index int64 `json:"index"`
 	// Replayed reports whether an earlier batch under the same idempotency
@@ -45,8 +48,8 @@ type AcceptedBatchItem struct {
 
 // RefusedBatchItem is a message of a batch that the API refused, as a
 // single send of it would have been. What only some refusals carry, such as
-// the addresses that a suppression list refused, comes from its methods,
-// each of which reports when the item has none, as an [Error]'s do.
+// the recipients on a suppression list, comes from its methods, each of which
+// reports when the item has none, as an [Error]'s do.
 type RefusedBatchItem struct {
 	// Index is the message's place in the batch, from 0.
 	Index int64 `json:"index"`
@@ -127,6 +130,7 @@ func (item AcceptedBatchItem) shown() shown {
 		fieldOf("Status", item.Status != ""),
 		fieldOf("SubmittedAt", !item.SubmittedAt.IsZero()),
 		fieldOf("Test", item.Test),
+		fieldOf("Suppressed", item.Suppressed != SuppressedRecipients{}),
 		fieldOf("Index", item.Index != 0),
 		fieldOf("Replayed", item.Replayed),
 	}}
@@ -177,8 +181,8 @@ func (item RefusedBatchItem) ResetsAt() (time.Time, bool) {
 	return item.details().fields.timeAt("resetsAt")
 }
 
-// StreamID returns the stream whose suppression list refused the
-// recipients, on [ErrorCodeRecipientSuppressed] alone.
+// StreamID returns the stream whose suppression list holds the recipients,
+// on [ErrorCodeRecipientSuppressed] alone.
 func (item RefusedBatchItem) StreamID() (string, bool) {
 	if item.Code != ErrorCodeRecipientSuppressed {
 		return "", false
@@ -194,8 +198,8 @@ func (item RefusedBatchItem) Issues() []ValidationIssue {
 	return item.details().fields.issues()
 }
 
-// SuppressedRecipients returns the recipients that a suppression list
-// refused, on [ErrorCodeRecipientSuppressed], whatever their reason, in the
+// SuppressedRecipients returns the recipients, every one on the suppression
+// list, on [ErrorCodeRecipientSuppressed], whatever their reason, in the
 // API's order.
 func (item RefusedBatchItem) SuppressedRecipients() []SuppressedRecipient {
 	return item.details().fields.suppressed()

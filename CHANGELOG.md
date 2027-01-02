@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.6.0
+
+- Sendora now sends a message to its other recipients when some are on the
+  stream's suppression list. Until now, the API refused the whole message. The
+  new `Suppressed` of `AcceptedEmail`, and of `AcceptedBatchItem` in a batch,
+  lists each recipient that the message left out. Nothing else tells your
+  program, so have it read the list.
+- That list is of the new type `SuppressedRecipients`. Its `Recipients()`
+  returns a slice, and `NewSuppressedRecipients` makes a list for a test. `==`
+  compares it, so two accepted messages can still be compared too.
+- `ErrorCodeRecipientSuppressed` now means that every recipient is on the list.
+- `Suppressed` on a message of the log lists those that it left out, each a
+  `SuppressedMessageRecipient` with its `Kind` too. A search for a `Recipient`
+  also finds a message that left the address out.
+- None of these prints an address. An answer that lacks `suppressed`, such as
+  an older one in your tests, reads as an empty list.
+- If a message of a broadcast lacks more than 100 substitutions, the error's
+  `Message` says how many more, as the API's message does.
+
 ## 1.5.0
 
 - The API now refuses to erase an address that the account itself sends

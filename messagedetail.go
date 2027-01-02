@@ -33,8 +33,12 @@ type MessageDetail struct {
 	// Test reports whether the message went through a test server, whose
 	// events are simulated and which delivers nothing.
 	Test bool `json:"test"`
-	// Recipients holds each recipient, and where its copy stands.
+	// Recipients holds each recipient that the message went to, and where
+	// its copy stands.
 	Recipients []MessageRecipient `json:"recipients"`
+	// Suppressed holds each recipient that the message left out, as on
+	// [Message].
+	Suppressed []SuppressedMessageRecipient `json:"suppressed"`
 	// Tracking says whether opens and clicks are recorded now, and why
 	// tracking may have stayed out of a copy.
 	Tracking MessageTracking `json:"tracking"`
@@ -162,6 +166,7 @@ func (detail MessageDetail) shown() shown {
 			fieldOf("SubmittedAt", !detail.SubmittedAt.IsZero()),
 			fieldOf("Test", detail.Test),
 			fieldOf("Recipients", detail.Recipients != nil),
+			fieldOf("Suppressed", detail.Suppressed != nil),
 			fieldOf("Tracking", detail.Tracking != MessageTracking{}),
 			fieldOf("Attachments", detail.Attachments != nil),
 			fieldOf("Events", detail.Events != nil),

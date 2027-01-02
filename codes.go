@@ -104,8 +104,8 @@ const (
 	// ErrorCodeReadOnlyConnection is a 403: a connected app may only read
 	// here.
 	ErrorCodeReadOnlyConnection ErrorCode = "read_only_connection"
-	// ErrorCodeRecipientSuppressed is a 422: recipients are suppressed on the
-	// stream. [Error.SuppressedRecipients] says which.
+	// ErrorCodeRecipientSuppressed is a 422: every recipient is suppressed on
+	// the stream. [Error.SuppressedRecipients] says why.
 	ErrorCodeRecipientSuppressed ErrorCode = "recipient_suppressed"
 	// ErrorCodeRequestTooLarge is a 413: the body is larger than the route
 	// takes.

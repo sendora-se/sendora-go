@@ -144,15 +144,30 @@ func maskedPath(path string) string {
 }
 
 func missingSubstitutions(fields refusalFields) string {
-	named := "a substitution"
-	if keys := fields.texts("keys"); len(keys) > 0 {
-		named = strings.Join(slices.Repeat([]string{"{{ <key> }}"}, len(keys)), ", ")
-	}
-
 	message := "a message"
 	if index, ok := fields.whole("index"); ok {
 		message = "message " + strconv.FormatInt(index, 10)
 	}
 
+	named := "a substitution"
+	if keys := fields.texts("keys"); len(keys) > 0 {
+		named = strings.Join(slices.Repeat([]string{"{{ <key> }}"}, len(keys)), ", ") + howManyMore(fields, message)
+	}
+
 	return "The content names " + named + ", which " + message + " does not give."
+}
+
+// The API lists at most 100 keys, and only its message says how many more
+// there are. The count stands between the last key and the message's end, so
+// no key of the customer's passes for it.
+func howManyMore(fields refusalFields, message string) string {
+	says, _ := fields.text("message")
+	named, cut := strings.CutSuffix(says, " more, which "+message+" does not give.")
+	count := named[strings.LastIndexByte(named, ' ')+1:]
+
+	if !cut || count == "" || strings.Trim(count, "0123456789,") != "" {
+		return ""
+	}
+
+	return " and " + count + " more"
 }

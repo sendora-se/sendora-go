@@ -13,8 +13,8 @@ import (
 
 // SuppressionsResource reads and lifts the suppression lists of the key's
 // server: the addresses that a stream no longer sends to, one list for each
-// sending stream. A send to an address on its stream's list fails with
-// [ErrorCodeRecipientSuppressed].
+// sending stream. A message leaves out each of them, and is refused with
+// [ErrorCodeRecipientSuppressed] if it has no other recipient.
 type SuppressionsResource struct {
 	// A closure, so that no printer that reads fields by reflection reaches
 	// the key or the connections.

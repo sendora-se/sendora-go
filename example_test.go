@@ -206,6 +206,10 @@ func ExampleEmailResource_Send() {
 	}
 
 	log.Print(sent.MessageID)
+
+	for _, recipient := range sent.Suppressed.Recipients() {
+		log.Printf("left out a recipient: %s", recipient.Reason)
+	}
 }
 
 func ExampleEmailResource_SendBatch() {
@@ -1170,6 +1174,23 @@ func ExampleNewOldDKIMRecords() {
 	}
 }
 
+func ExampleNewSuppressedRecipients() {
+	// What a test's stand-in for the API answers for a message that leaves
+	// out the archive's address.
+	accepted := sendora.AcceptedEmail{
+		MessageID: "5f432ffd-c005-499b-aa3a-5b8a088ea20e",
+		Status:    sendora.AcceptedEmailStatusAccepted,
+		Suppressed: sendora.NewSuppressedRecipients(sendora.SuppressedRecipient{
+			Address: "archive@example.se",
+			Reason:  sendora.SuppressionReasonHardBounce,
+		}),
+	}
+
+	for _, recipient := range accepted.Suppressed.Recipients() {
+		log.Printf("%s left out a recipient: %s", accepted.MessageID, recipient.Reason)
+	}
+}
+
 func ExampleServersResource_Create() {
 	account, err := sendora.NewAccountClientFromEnv()
 	if err != nil {
@@ -1652,10 +1673,10 @@ func ExampleErasuresResource_Get() {
 }
 
 func ExampleError() {
-	// What a send returned when a suppression list refused its recipients.
+	// What a send returned when its one recipient was suppressed.
 	var err error = sendora.ErrorFromResponse(http.StatusUnprocessableEntity, nil, []byte(`{
 		"error": "recipient_suppressed",
-		"message": "One or more recipients are on the suppression list of this stream.",
+		"message": "Every recipient is on the suppression list of this stream.",
 		"streamId": "3d1a2b4c-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
 		"suppressed": [{"address": "anna@example.com", "reason": "hard_bounce"}]
 	}`))

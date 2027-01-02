@@ -79,12 +79,20 @@ type AcceptedEmail struct {
 	// Test reports whether the message went to a test server, which
 	// delivers nothing.
 	Test bool `json:"test"`
+	// Suppressed holds the recipients that the message leaves out, since
+	// they are on the suppression list of its stream. No event or webhook
+	// tells of them. It is empty when the message goes to everybody.
+	Suppressed SuppressedRecipients `json:"suppressed"`
 }
 
 // Send sends one message, and returns once the API has accepted it. It goes
 // under a new idempotency key, or under the caller's from
 // [WithIdempotencyKey], which the error of a failed send returns, so that
 // repeating the send under it sends nothing twice.
+//
+// The answer's Suppressed lists each recipient that the message left out,
+// since the address is on a suppression list. When every recipient is, Send
+// fails with [ErrorCodeRecipientSuppressed].
 //
 // Send fails with an error that wraps [ErrInvalidArgument], before any
 // request, when a string of the message is not UTF-8.
@@ -187,5 +195,6 @@ func (accepted AcceptedEmail) shown() shown {
 		fieldOf("Status", accepted.Status != ""),
 		fieldOf("SubmittedAt", !accepted.SubmittedAt.IsZero()),
 		fieldOf("Test", accepted.Test),
+		fieldOf("Suppressed", accepted.Suppressed != SuppressedRecipients{}),
 	}}
 }

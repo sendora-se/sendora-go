@@ -49,8 +49,10 @@ func (issue ValidationIssue) shown() shown {
 	}}
 }
 
-// SuppressedRecipient is a recipient that a stream's suppression list
-// refused, from an [ErrorCodeRecipientSuppressed] refusal.
+// SuppressedRecipient is a recipient that Sendora does not send to, since
+// the address is on the stream's suppression list. An accepted message lists
+// those that it leaves out. An [ErrorCodeRecipientSuppressed] refusal lists
+// them all, since nobody was left to send to.
 type SuppressedRecipient struct {
 	// Address is the recipient's address.
 	Address string `json:"address"`

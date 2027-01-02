@@ -25,7 +25,8 @@ type MessagesResource struct {
 type MessageSearch struct {
 	// Recipient finds messages to an address, in To, Cc or Bcc. A whole
 	// address matches exactly. Anything else of three characters or more
-	// matches anywhere in an address, such as kommun.se.
+	// matches anywhere in an address, such as kommun.se. Without a Status,
+	// messages that left the address out match too.
 	Recipient string `json:"recipient,omitzero"`
 	// StreamID finds messages on a stream of the server.
 	StreamID string `json:"streamId,omitzero"`
@@ -82,8 +83,25 @@ type Message struct {
 	// Test reports whether the message went through a test server, whose
 	// events are simulated and which delivers nothing.
 	Test bool `json:"test"`
-	// Recipients holds each recipient, and where its copy stands.
+	// Recipients holds each recipient that the message went to, and where
+	// its copy stands.
 	Recipients []MessageRecipient `json:"recipients"`
+	// Suppressed holds each recipient that the message left out, since the
+	// address was on the stream's suppression list. It is empty when the
+	// message went to everybody, and on a message of a broadcast, which
+	// counts them in all.
+	Suppressed []SuppressedMessageRecipient `json:"suppressed"`
+}
+
+// SuppressedMessageRecipient is a recipient that a message left out, since
+// the address was on the stream's suppression list.
+type SuppressedMessageRecipient struct {
+	// Address is the recipient's address, as the message wrote it.
+	Address string `json:"address"`
+	// Kind says which field of the message named the recipient.
+	Kind RecipientKind `json:"kind"`
+	// Reason says why the list held the address when the message was sent.
+	Reason SuppressionReason `json:"reason"`
 }
 
 // MessageRecipient is one recipient of a message, and where its copy
@@ -279,8 +297,28 @@ func (message Message) shown() shown {
 			fieldOf("SubmittedAt", !message.SubmittedAt.IsZero()),
 			fieldOf("Test", message.Test),
 			fieldOf("Recipients", message.Recipients != nil),
+			fieldOf("Suppressed", message.Suppressed != nil),
 		},
 	}
+}
+
+// Format prints the type and the names of the fields set, never their
+// values, under every verb.
+func (recipient SuppressedMessageRecipient) Format(state fmt.State, verb rune) {
+	recipient.shown().format(state, verb)
+}
+
+// LogValue logs what Format prints, as a group.
+func (recipient SuppressedMessageRecipient) LogValue() slog.Value {
+	return recipient.shown().logValue()
+}
+
+func (recipient SuppressedMessageRecipient) shown() shown {
+	return shown{typeName: "SuppressedMessageRecipient", fields: []field{
+		fieldOf("Address", recipient.Address != ""),
+		fieldOf("Kind", recipient.Kind != ""),
+		fieldOf("Reason", recipient.Reason != ""),
+	}}
 }
 
 // Format prints the type and the names of the fields set, never their

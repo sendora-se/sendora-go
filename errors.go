@@ -32,8 +32,8 @@ const longestWait = math.MaxInt64 / int64(time.Second)
 //	}
 //
 // Its fields hold no customer data. What can hold some, such as the
-// addresses that a suppression list refused, comes from its methods alone,
-// each of which reports when the API gave none. A test builds one with
+// recipients on a suppression list, comes from its methods alone, each of
+// which reports when the API gave none. A test builds one with
 // [ErrorFromResponse], or as a literal such as
 // &sendora.Error{Code: sendora.ErrorCodeNotFound}.
 type Error struct {
@@ -202,8 +202,8 @@ func (failure *Error) Max() (int64, bool) {
 	return fields.whole("maxServers")
 }
 
-// StreamID returns the stream whose suppression list refused the
-// recipients, on [ErrorCodeRecipientSuppressed] alone.
+// StreamID returns the stream whose suppression list holds the recipients,
+// on [ErrorCodeRecipientSuppressed] alone.
 func (failure *Error) StreamID() (string, bool) {
 	if failure.Code != ErrorCodeRecipientSuppressed {
 		return "", false
@@ -252,8 +252,8 @@ func (failure *Error) Issues() []ValidationIssue {
 	return failure.details().fields.issues()
 }
 
-// SuppressedRecipients returns the recipients that a suppression list
-// refused, on [ErrorCodeRecipientSuppressed], whatever their reason, in the
+// SuppressedRecipients returns the recipients, every one on the suppression
+// list, on [ErrorCodeRecipientSuppressed], whatever their reason, in the
 // API's order.
 func (failure *Error) SuppressedRecipients() []SuppressedRecipient {
 	return failure.details().fields.suppressed()
